@@ -376,6 +376,11 @@
     padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
   .w-lang button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   select{font-family:inherit}
+  /* small phones: keep the header on one line so the Pi username fits */
+  @media (max-width:430px){
+    header.top .sub{display:none}
+    .pi-chip{max-width:150px;padding:6px 9px}
+  }
 </style>
 </head>
 <body>

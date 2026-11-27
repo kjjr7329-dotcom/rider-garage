@@ -89,3 +89,10 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - 앱 생성은 콘솔 MCP(`https://developers.minepi.com/mcp`, 도구 create_app·update_app·verify_app_url_ownership 등)로 하도록 안내됨
 - 샌드박스는 localhost/터널만 → Vercel 앱은 PI_SANDBOX 없이, 도메인 확인 후 받는 pinet.com 주소를 Pi 브라우저에서 테스트
 - vercel.json에 CSP frame-ancestors('self', *.pinet.com, *.minepi.com) 추가, API 키 환경변수 이름 PI_NETWORK_API_KEY (PI_API_KEY도 인식)
+
+### 2026-11-27 (3) — 1주차 완료
+- 배포 주소: https://rider-garage-ten.vercel.app (Vercel 프로젝트 rider-garage, GitHub kjjr7329-dotcom/rider-garage)
+- 파이 콘솔: 앱 "Rider Garage" Staging(Testnet) 수동 등록 → Public URL 도메인 확인 완료(validation-key.txt), 상태 Deployed. Pi Browser URL은 Not set(설정 화면에 subdomain 칸 없음)
+- 휴대폰 Pi 브라우저에서 vercel 주소 열어 파이 로그인 성공(π kjjr7329 표시) 확인
+- 작은 폰에서 헤더 부제 숨김·아이디 칩 넓힘, sw 캐시 pi-v2
+- 아직 안 한 것: API key 생성(PI_NETWORK_API_KEY → Vercel), App wallet 생성, 1024×1024 영어 아이콘, Production(메인넷) 앱 — 2주차부터
