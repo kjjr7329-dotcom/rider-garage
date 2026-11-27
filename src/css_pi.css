@@ -1,0 +1,17 @@
+
+  /* ---- Pi edition additions ---- */
+  .pi-chip{border:1px solid var(--border-2);background:var(--surface);color:var(--text);border-radius:999px;
+    padding:6px 10px;font-size:12px;font-weight:700;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    cursor:pointer;margin-right:6px;font-family:inherit}
+  .pi-chip .pi-dot{color:var(--accent);margin-right:3px}
+  .pi-row{display:flex;align-items:center;gap:12px}
+  .pi-row .pi-badge{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+  .pi-row .pi-main{flex:1;min-width:0}
+  .pi-row .pi-name{font-weight:700;font-size:15px}
+  .pi-row .pi-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .w-lang{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+  .w-lang button{border:1px solid var(--border-2);background:transparent;color:var(--muted);border-radius:999px;
+    padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+  .w-lang button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  select{font-family:inherit}

@@ -1,0 +1,167 @@
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="icons/icon-192.png" alt="Rider Garage logo">
+      <div>
+        <h1 id="hdrTitle">Rider Garage</h1>
+        <div class="sub" id="hdrSub"></div>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button class="pi-chip" id="piChip" hidden></button>
+    <button class="icon-btn" id="shareBtn" data-i18n-aria="share_app" aria-label="Share">📤</button>
+    <button class="icon-btn" id="themeBtn" data-i18n-aria="theme" aria-label="Theme">🌗</button>
+  </header>
+
+  <main>
+    <!-- 1. Dashboard -->
+    <section class="screen" id="scr-dash">
+      <div id="sampleBanner" class="banner" hidden><span data-i18n="sample_banner"></span><button id="clearSampleBtn" data-i18n="sample_clear"></button></div>
+      <div id="dashBody"></div>
+    </section>
+
+    <!-- 2. Ride journal -->
+    <section class="screen" id="scr-log" hidden>
+      <div class="screen-title" data-i18n="tab_log_title"></div>
+      <div id="logList"></div>
+    </section>
+
+    <!-- 3. Maintenance book -->
+    <section class="screen" id="scr-maint" hidden>
+      <div class="seg subseg" id="maintSeg">
+        <button data-m="parts" data-i18n="seg_parts"></button>
+        <button data-m="cost" data-i18n="seg_cost"></button>
+        <button data-m="hist" data-i18n="seg_hist"></button>
+      </div>
+      <div id="maintBody"></div>
+    </section>
+
+    <!-- 4. Settings -->
+    <section class="screen" id="scr-set" hidden>
+      <div class="screen-title" data-i18n="tab_set_title"></div>
+
+      <div class="set-group" data-i18n="grp_pi"></div>
+      <div class="card" id="piCard"></div>
+
+      <div class="set-group" data-i18n="grp_garage"></div>
+      <div class="card" id="garageCard"></div>
+
+      <div class="set-group" id="bikeFormTitle"></div>
+      <div class="card">
+        <div class="field"><label for="f-nick" data-i18n="f_nick"></label><input id="f-nick" data-i18n-ph="ph_nick"></div>
+        <div class="two">
+          <div class="field"><label for="f-mfr" data-i18n="f_mfr"></label><input id="f-mfr" data-i18n-ph="ph_mfr"></div>
+          <div class="field"><label for="f-year" data-i18n="f_year"></label><input id="f-year" inputmode="numeric" placeholder="2023"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="f-model" data-i18n="f_model"></label><input id="f-model" data-i18n-ph="ph_model"></div>
+          <div class="field"><label for="f-plate" data-i18n="f_plate"></label><input id="f-plate" data-i18n-ph="ph_plate"></div>
+        </div>
+        <div class="field"><label for="f-odo" id="f-odo-label"></label><input id="f-odo" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="f-cat" data-i18n="f_cat"></label>
+          <select id="f-cat">
+            <option value="scooter" data-i18n="cat_scooter"></option>
+            <option value="small" data-i18n="cat_small"></option>
+            <option value="mid" data-i18n="cat_mid"></option>
+            <option value="big" data-i18n="cat_big"></option>
+            <option value="offroad" data-i18n="cat_offroad"></option>
+            <option value="electric" data-i18n="cat_electric"></option>
+            <option value="custom" data-i18n="cat_custom"></option>
+          </select></div>
+        <div class="note" data-i18n="note_any_model"></div>
+        <button class="btn primary block" id="saveSetBtn" style="margin-top:12px;padding:13px" data-i18n="save"></button>
+      </div>
+
+      <div class="set-group" data-i18n="grp_reset_parts"></div>
+      <div class="card">
+        <div class="two">
+          <button class="btn ghost" id="applyPresetBtn" data-i18n="btn_preset"></button>
+          <button class="btn ghost" id="setupWizardBtn" data-i18n="btn_wizard"></button>
+        </div>
+        <div class="note" style="margin-top:10px" data-i18n-html="note_reset_parts"></div>
+      </div>
+
+      <div class="set-group" data-i18n="grp_pref"></div>
+      <div class="card">
+        <div class="field"><label for="f-lang" data-i18n="f_lang"></label>
+          <select id="f-lang"><option value="en">English</option><option value="ko">한국어</option></select></div>
+        <div class="two">
+          <div class="field"><label for="f-unit" data-i18n="f_unit"></label>
+            <select id="f-unit"><option value="km" data-i18n="unit_km"></option><option value="mi" data-i18n="unit_mi"></option></select></div>
+          <div class="field"><label for="f-cur" data-i18n="f_cur"></label><select id="f-cur"></select></div>
+        </div>
+        <div class="note" data-i18n="note_pref"></div>
+      </div>
+
+      <div class="set-group" data-i18n="grp_data"></div>
+      <div class="card">
+        <div class="note" style="margin-bottom:12px" data-i18n="note_data"></div>
+        <div class="two">
+          <button class="btn ghost" id="backupBtn" data-i18n="btn_backup"></button>
+          <button class="btn ghost" id="restoreBtn" data-i18n="btn_restore"></button>
+        </div>
+        <button class="btn ghost block" id="resetBtn" style="margin-top:10px;color:var(--crit)" data-i18n="btn_reset"></button>
+      </div>
+
+      <div class="set-group" data-i18n="grp_about"></div>
+      <div class="card">
+        <div class="info-row"><span class="k" data-i18n="about_dev"></span><b>JayJin</b></div>
+        <div class="info-row"><span class="k" data-i18n="about_contact"></span><a class="link" id="contactLink" href="mailto:kjjr7329@gmail.com">kjjr7329@gmail.com</a></div>
+        <div class="info-row last"><span class="k" data-i18n="about_ver"></span><b class="num" id="verText"></b></div>
+        <button class="btn ghost block" id="shareBtn2" style="margin-top:12px" data-i18n="share_app"></button>
+        <div class="two" style="margin-top:10px">
+          <button class="btn ghost" id="privacyBtn" data-i18n="privacy"></button>
+          <button class="btn ghost" id="termsBtn" data-i18n="terms"></button>
+        </div>
+      </div>
+
+      <div style="text-align:center;color:var(--faint);font-size:11px;margin:22px 0 4px" id="footText"></div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" data-i18n-aria="q_log" aria-label="New ride" hidden>＋</button>
+
+  <nav class="tabbar">
+    <button data-tab="dash" class="on"><span class="ti">🏠</span><span class="tl" data-i18n="tab_dash"></span></button>
+    <button data-tab="log"><span class="ti">📸</span><span class="tl" data-i18n="tab_log"></span></button>
+    <button data-tab="maint"><span class="ti">🔧</span><span class="tl" data-i18n="tab_maint"></span></button>
+    <button data-tab="set"><span class="ti">⚙️</span><span class="tl" data-i18n="tab_set"></span></button>
+  </nav>
+</div>
+
+<!-- Onboarding -->
+<div class="welcome" id="welcome" hidden>
+  <div class="wrap">
+    <div class="w-lang" id="wLang"><button data-l="en">English</button><button data-l="ko">한국어</button></div>
+    <img class="w-logo" src="icons/icon-512.png" alt="Rider Garage logo">
+    <h1 data-i18n="app_name"></h1>
+    <p class="tag" data-i18n-html="w_tag"></p>
+    <div class="feat"><span class="fi">⏱️</span><div><div class="ft" data-i18n="w_f1"></div><div class="fd" data-i18n="w_f1d"></div></div></div>
+    <div class="feat"><span class="fi">💸</span><div><div class="ft" data-i18n="w_f2"></div><div class="fd" data-i18n="w_f2d"></div></div></div>
+    <div class="feat"><span class="fi">📸</span><div><div class="ft" data-i18n="w_f3"></div><div class="fd" data-i18n="w_f3d"></div></div></div>
+    <div class="feat"><span class="fi">π</span><div><div class="ft" data-i18n="w_f4"></div><div class="fd" data-i18n="w_f4d"></div></div></div>
+    <div class="w-actions">
+      <button class="btn primary" id="wStart" data-i18n="w_start"></button>
+      <button class="btn ghost" id="wSample" data-i18n="w_sample"></button>
+    </div>
+    <p class="w-note" data-i18n="w_note"></p>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- Photo viewer -->
+<div class="viewer" id="viewer" hidden>
+  <img id="vImg" alt="">
+  <button class="v-close" id="vClose" aria-label="Close">✕</button>
+  <button class="v-prev" id="vPrev" aria-label="Previous">‹</button>
+  <button class="v-next" id="vNext" aria-label="Next">›</button>
+  <div class="v-count num" id="vCount"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>

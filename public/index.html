@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rider Garage</title>
+<meta name="description" content="Motorcycle maintenance reminders, cost &amp; fuel log, pre-ride checklist and ride journal in one simple app. Your records stay on your phone.">
+<meta name="theme-color" content="#ec5a13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rider Garage">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rider Garage — maintenance log &amp; ride journal">
+<meta property="og:description" content="Know when to change your oil, chain and tires. Log costs, fuel economy and rides. Built for Pi Network.">
+<meta property="og:image" content="icons/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<!-- Pi Network SDK (login with Pi) -->
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  :root{
+    color-scheme:light dark;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+    /* 기본 테마: 밝은 테마 */
+    --bg:#f3f2ef; --surface:#ffffff; --surface-2:#eceae6; --surface-3:#f7f6f3;
+    --text:#1a1c1e; --muted:#555b63; --faint:#8b9199;
+    --border:#e4e2dd; --border-2:#d8d5cf;
+    --accent:#ec5a13; --accent-soft:#fdeee5; --on-accent:#ffffff;
+    --good:#1f9d55; --good-soft:#e6f4ec;
+    --warn:#c47f00; --warn-soft:#fbf1dc;
+    --crit:#d43a2f; --crit-soft:#fce9e7;
+    --metal:linear-gradient(180deg,#ffffff,#f1efec);
+    --shadow:0 1px 2px rgba(20,20,20,.05),0 6px 20px rgba(20,20,20,.06);
+    --shadow-sm:0 1px 2px rgba(20,20,20,.06);
+    --nav-h:64px;
+  }
+  /* 다크 메탈릭 테마 (헤더의 🌗 버튼으로 선택) */
+  :root[data-theme="dark"]{
+    --bg:#13151a; --surface:#1c2027; --surface-2:#262b34; --surface-3:#181b21;
+    --text:#eef0f4; --muted:#9aa2ad; --faint:#6c7480;
+    --border:#2c313b; --border-2:#3a414c;
+    --accent:#ff6d1f; --accent-soft:#38230f; --on-accent:#ffffff;
+    --good:#35c07a; --good-soft:#15291e;
+    --warn:#eab63c; --warn-soft:#2c2410;
+    --crit:#ff5a49; --crit-soft:#2e1613;
+    --metal:linear-gradient(180deg,#30353f,#1d212a);
+    --shadow:0 1px 2px rgba(0,0,0,.45),0 10px 26px rgba(0,0,0,.5);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.45);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{background:var(--bg);color:var(--text);
+    font-family:"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+  .num{font-family:"Rajdhani","Noto Sans KR",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+  #app{max-width:480px;margin:0 auto;min-height:100%;background:var(--bg);position:relative;display:flex;flex-direction:column}
+
+  header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);padding:14px 18px 12px;display:flex;align-items:center;gap:10px;min-height:54px}
+  header.top .brand{display:flex;align-items:center;gap:9px;font-weight:700}
+  header.top .brand .logo{width:30px;height:30px;border-radius:8px;object-fit:cover;background:#0d0f12;box-shadow:var(--shadow-sm)}
+  header.top h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.01em}
+  header.top .sub{font-size:11.5px;color:var(--muted);font-weight:500;margin-top:1px}
+  header.top .spacer{flex:1}
+  .icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:16px}
+  .icon-btn:active{transform:scale(.94)}
+
+  main{flex:1;padding:16px 16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 20px)}
+  section.screen[hidden]{display:none}
+  .screen-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:4px 2px 12px}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.045);padding:16px}
+  .card + .card{margin-top:14px}
+
+  .bike-hero{padding:0;overflow:hidden;position:relative}
+  .bike-hero .band{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 62%,#b02c00));
+    padding:18px 18px 20px;color:#fff;position:relative}
+  .bike-hero .band .mfr{font-size:12px;font-weight:600;opacity:.9;letter-spacing:.04em;text-transform:uppercase}
+  .bike-hero .band .model{font-size:23px;font-weight:700;margin:2px 0 0;letter-spacing:-.01em;line-height:1.15}
+  .bike-hero .band .meta{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .bike-hero .band .chip{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28);
+    padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff}
+  .bike-hero .band .moto{position:absolute;right:14px;bottom:10px;font-size:52px;opacity:.22;line-height:1}
+  .odo{padding:16px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .odo .label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .odo .val{font-size:34px;font-weight:700;line-height:1;margin-top:3px}
+  .odo .val small{font-size:15px;color:var(--muted);font-weight:600;margin-left:3px}
+
+  .btn{border:none;border-radius:11px;padding:11px 15px;font-size:14px;font-weight:600;cursor:pointer;
+    font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1;transition:transform .05s;text-decoration:none}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--accent);color:var(--on-accent)}
+  .btn.ghost{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+  .btn.tiny{padding:7px 11px;font-size:12.5px;border-radius:9px}
+  .btn.block{width:100%}
+  .btn.good{background:var(--good);color:#fff}
+
+  .row-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+  .row-head h2{font-size:15px;margin:0;font-weight:700;letter-spacing:-.01em}
+  .row-head .hint{font-size:11.5px;color:var(--muted)}
+
+  .gauge{padding:14px 15px}
+  .gauge:not(:last-child){margin-bottom:12px}
+  .gauge .g-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+  .gauge .g-emoji{width:34px;height:34px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;font-size:17px;flex:none}
+  .gauge .g-name{font-weight:700;font-size:14.5px}
+  .gauge .g-cycle{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:2px}
+  .gauge .g-status{margin-left:auto;text-align:right;flex:none}
+  .gauge .g-remain{font-size:11px;color:var(--muted);margin-top:1px}
+  .bar{height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden;position:relative}
+  .bar > span{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .5s ease}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.02em}
+  .pill.good{background:var(--good-soft);color:var(--good)}
+  .pill.warn{background:var(--warn-soft);color:var(--warn)}
+  .pill.crit{background:var(--crit-soft);color:var(--crit)}
+  .st-good{color:var(--good)} .st-warn{color:var(--warn)} .st-crit{color:var(--crit)}
+  .fill-good{background:var(--good)} .fill-warn{background:var(--warn)} .fill-crit{background:var(--crit)}
+  .g-actions{display:flex;gap:8px;margin-top:12px}
+  .g-actions .btn{flex:1}
+
+  .log{padding:0;overflow:hidden}
+  .log .l-photos{display:flex;gap:2px;background:var(--surface-2)}
+  .log .l-photos img{flex:1;min-width:0;height:130px;object-fit:cover;display:block}
+  .log .l-photos.count-1 img{height:190px}
+  .log .l-body{padding:13px 15px 15px}
+  .log .l-date{font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.03em}
+  .log .l-title{font-size:16px;font-weight:700;margin:3px 0 2px}
+  .log .l-place{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .log .l-memo{font-size:13.5px;color:var(--text);margin-top:8px;line-height:1.55;white-space:pre-wrap}
+  .log .l-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .log .l-tag{font-size:11px;background:var(--surface-2);color:var(--muted);padding:3px 9px;border-radius:999px;font-weight:600}
+  .log .l-actions{display:flex;gap:7px;margin-top:12px}
+  .log .l-actions .btn{flex:1}
+
+  .hist-item{display:flex;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border)}
+  .hist-item:last-child{border-bottom:none}
+  .hist-item .h-icon{width:32px;height:32px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;flex:none}
+  .hist-item .h-main{flex:1;min-width:0}
+  .hist-item .h-name{font-weight:600;font-size:13.5px}
+  .hist-item .h-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .hist-item .h-km{font-weight:700;font-size:13px;text-align:right;flex:none}
+  .hist-item .h-km small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.01em}
+  .field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--border-2);
+    background:var(--surface-3);color:var(--text);font-size:14px;font-family:inherit}
+  .field textarea{resize:vertical;min-height:74px;line-height:1.5}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  .two{display:flex;gap:10px}
+  .two > *{flex:1}
+  .set-group{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:20px 2px 10px}
+  .seg{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:12px}
+  .seg button{flex:1;border:none;background:transparent;padding:9px;border-radius:9px;font-family:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+  .seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm)}
+
+  .empty{text-align:center;padding:38px 20px;color:var(--muted)}
+  .empty .e-emoji{font-size:34px;opacity:.5}
+  .empty p{margin:10px 0 0;font-size:13.5px;line-height:1.5}
+  .cta-card{text-align:center;padding:26px 20px}
+  .cta-card .e-emoji{font-size:38px}
+  .cta-card h3{margin:12px 0 4px;font-size:16px}
+  .cta-card p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+
+  nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:480px;margin:0 auto;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);
+    border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);
+    padding-bottom:env(safe-area-inset-bottom,0px)}
+  nav.tabbar button{border:none;background:transparent;padding:9px 0 8px;cursor:pointer;font-family:inherit;
+    display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);height:var(--nav-h)}
+  nav.tabbar button .ti{font-size:20px;line-height:1;transition:transform .12s}
+  nav.tabbar button .tl{font-size:10.5px;font-weight:600}
+  nav.tabbar button.on{color:var(--accent)}
+  nav.tabbar button.on .ti{transform:translateY(-1px) scale(1.06)}
+
+  .fab{position:fixed;right:calc(50% - 240px + 18px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
+    z-index:25;width:54px;height:54px;border-radius:17px;border:none;background:var(--accent);color:var(--on-accent);
+    font-size:26px;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 45%,transparent);cursor:pointer;display:grid;place-items:center}
+  @media (max-width:520px){.fab{right:18px}}
+  .fab:active{transform:scale(.93)}
+
+  .sheet-wrap{position:fixed;inset:0;z-index:60;display:none}
+  .sheet-wrap.open{display:block}
+  .sheet-wrap .backdrop{position:absolute;inset:0;background:rgba(10,10,12,.5)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--surface);
+    border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));
+    max-height:90vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:slideup .24s ease}
+  @keyframes slideup{from{transform:translateY(20px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .sheet .grip{width:38px;height:4px;border-radius:999px;background:var(--border-2);margin:0 auto 14px}
+  .sheet h3{margin:0 0 14px;font-size:17px;font-weight:700}
+  .sheet .sheet-actions{display:flex;gap:10px;margin-top:6px}
+  .sheet .sheet-actions .btn{flex:1;padding:13px}
+  .thumbstrip{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .thumbstrip .th{position:relative;width:70px;height:70px;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+  .thumbstrip .th img{width:100%;height:100%;object-fit:cover}
+  .thumbstrip .th button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;font-size:12px;cursor:pointer;line-height:1}
+  .thumbstrip .add{width:70px;height:70px;border-radius:10px;border:1.5px dashed var(--border-2);background:var(--surface-3);display:grid;place-items:center;font-size:22px;color:var(--muted);cursor:pointer}
+  .note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:4px}
+  .preview{background:var(--surface-3);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:230px;overflow:auto}
+
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px);
+    background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:80;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+  .info-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 0;border-bottom:1px solid var(--border)}
+  .info-row.last{border-bottom:none}
+  .info-row .k{color:var(--muted)}
+  .sponsor{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:14px;position:relative;
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);cursor:pointer;text-decoration:none;color:inherit}
+  .sponsor:active{transform:scale(.995)}
+  .sponsor .s-logo{width:44px;height:44px;border-radius:11px;background:var(--surface-2);display:grid;place-items:center;font-size:22px;overflow:hidden;flex:none}
+  .sponsor .s-logo img{width:100%;height:100%;object-fit:cover}
+  .sponsor .s-title{font-weight:700;font-size:14px;line-height:1.25}
+  .sponsor .s-desc{font-size:12px;color:var(--muted);margin-top:2px}
+  .sponsor .s-arrow{margin-left:auto;color:var(--faint);font-size:20px;flex:none;padding-left:6px}
+  .sponsor .s-badge{position:absolute;top:7px;right:9px;font-size:9px;font-weight:700;letter-spacing:.06em;color:var(--faint);border:1px solid var(--border-2);border-radius:4px;padding:1px 4px;background:var(--surface)}
+  .banner{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--warn);
+    background:var(--warn-soft);padding:9px 12px;border-radius:12px;margin:0 2px 14px}
+  .banner button{margin-left:auto;border:none;background:transparent;color:var(--warn);font-weight:700;cursor:pointer;font-size:12px;text-decoration:underline;font-family:inherit}
+  a.link{color:var(--accent);text-decoration:none;font-weight:600}
+
+  /* onboarding welcome */
+  .welcome{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;
+    padding:calc(env(safe-area-inset-top,0px) + 8px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);overflow-y:auto}
+  .welcome .wrap{max-width:440px;margin:auto;width:100%;text-align:center}
+  .welcome .w-logo{width:88px;height:88px;border-radius:22px;object-fit:cover;background:#0d0f12;margin:8px auto 18px;
+    box-shadow:0 8px 26px rgba(0,0,0,.35)}
+  .welcome h1{font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
+  .welcome .tag{color:var(--muted);font-size:14px;margin:0 0 22px;line-height:1.5}
+  .welcome .feat{display:flex;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--border);
+    border-radius:14px;padding:14px;margin-bottom:10px}
+  .welcome .feat .fi{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;font-size:20px;flex:none}
+  .welcome .feat .ft{font-weight:700;font-size:14px}
+  .welcome .feat .fd{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .welcome .w-actions{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+  .welcome .w-actions .btn{padding:14px;font-size:15px}
+  .welcome .w-note{font-size:11.5px;color:var(--faint);margin-top:14px;line-height:1.5}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ===== v2 추가 스타일 ===== */
+  .bike-hero .band .switch{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.32);
+    color:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;z-index:2}
+  .todo-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .todo-row:last-child{border-bottom:none}
+  .todo-row .t-emoji{width:34px;height:34px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;font-size:17px;flex:none}
+  .todo-row .t-main{flex:1;min-width:0}
+  .todo-row .t-title{font-weight:700;font-size:14px}
+  .todo-row .t-sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .todo-more{font-size:12px;color:var(--muted);text-align:center;padding:9px 0 5px}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+  .quick button{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 2px 10px;display:flex;flex-direction:column;
+    align-items:center;gap:6px;font-family:inherit;font-size:11.5px;font-weight:600;color:var(--text);cursor:pointer;box-shadow:var(--shadow-sm)}
+  .quick button:active{transform:scale(.96)}
+  .quick button .q-i{font-size:22px;line-height:1}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tile{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;min-width:0;cursor:pointer}
+  .tile .tl-k{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .tl-v{font-size:20px;font-weight:700;margin-top:4px;line-height:1.1;white-space:nowrap}
+  .tile .tl-v small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:2px}
+  .recent{display:flex;gap:12px;align-items:center;cursor:pointer;padding:12px 14px}
+  .recent .r-thumb{width:58px;height:58px;border-radius:11px;overflow:hidden;background:var(--surface-2);display:grid;place-items:center;font-size:24px;flex:none}
+  .recent .r-thumb img{width:100%;height:100%;object-fit:cover}
+  .recent .r-date{font-size:11.5px;color:var(--accent);font-weight:700}
+  .recent .r-title{font-weight:700;font-size:14.5px;margin-top:1px}
+  .recent .r-place{font-size:12.5px;color:var(--muted);margin-top:1px}
+
+  .subseg{margin-bottom:14px}
+  .total-card .tc-k{font-size:12px;color:var(--muted);font-weight:600}
+  .total-card .tc-v{font-size:32px;font-weight:700;line-height:1.1;margin-top:2px}
+  .total-card .tc-v small{font-size:15px;color:var(--muted);font-weight:600;margin-left:3px}
+  .catbars{margin-top:12px;border-top:1px solid var(--border);padding-top:10px}
+  .catbar{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:12.5px}
+  .catbar .cb-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .catbar .cb-track{height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+  .catbar .cb-fill{height:100%;background:var(--accent);border-radius:0 4px 4px 0;min-width:3px}
+  .catbar .cb-val{font-weight:700;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
+  .ins-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--surface-2);font-size:13px}
+  .ins-row .i-main{flex:1;min-width:0}
+  .ins-row .i-sub{font-size:12px;color:var(--muted);margin-top:1px}
+  .hist-item{cursor:pointer}
+  .hist-item .h-amt{font-weight:700;font-size:13.5px;text-align:right;flex:none;white-space:nowrap}
+  .btn-row{display:flex;gap:8px;margin-bottom:14px}
+  .btn-row .btn{flex:1}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chips button{border:1px solid var(--border-2);background:var(--surface-3);color:var(--text);border-radius:999px;padding:8px 12px;
+    font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}
+  .chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+  .log .l-photos{display:grid;gap:2px;background:var(--surface-2)}
+  .log .l-photos.n1{grid-template-columns:1fr}
+  .log .l-photos.n2{grid-template-columns:1fr 1fr}
+  .log .l-photos.n3{grid-template-columns:2fr 1fr 1fr}
+  .log .l-photos .ph{position:relative;height:150px;overflow:hidden;cursor:zoom-in;background:var(--surface-2)}
+  .log .l-photos.n1 .ph{height:200px}
+  .log .l-photos .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .log .l-photos .ph .more{position:absolute;inset:0;background:rgba(0,0,0,.52);color:#fff;display:grid;place-items:center;font-size:20px;font-weight:700}
+  .log .l-photos .ph .cnt{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .photo-head{display:flex;justify-content:space-between;align-items:baseline}
+  .photo-head .pc{font-size:12px;font-weight:700;color:var(--accent)}
+
+  .viewer{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center}
+  .viewer img{max-width:100%;max-height:100%;object-fit:contain}
+  .viewer button{position:absolute;border:none;background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer;line-height:1}
+  .viewer .v-close{top:calc(env(safe-area-inset-top,0px) + 14px);right:14px}
+  .viewer .v-prev{left:10px;top:50%;transform:translateY(-50%)}
+  .viewer .v-next{right:10px;top:50%;transform:translateY(-50%)}
+  .viewer .v-count{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);color:#fff;
+    font-size:14px;font-weight:600;background:rgba(0,0,0,.55);padding:4px 13px;border-radius:999px}
+
+  .chk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px}
+  .chk:last-of-type{border-bottom:none}
+  .chk .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--border-2);display:grid;place-items:center;flex:none;font-size:14px;color:transparent}
+  .chk.on .box{background:var(--good);border-color:var(--good);color:#fff}
+  .chk.on .ct{color:var(--muted);text-decoration:line-through}
+  .chk .ct{flex:1;min-width:0}
+  .chk .del{border:none;background:none;color:var(--faint);font-size:15px;cursor:pointer;padding:4px 6px}
+  .chk-progress{font-size:12.5px;color:var(--muted);font-weight:600;margin:10px 2px 2px}
+  .add-line{display:flex;gap:8px;margin-top:12px}
+  .add-line input{flex:1;min-width:0;padding:10px 12px;border-radius:11px;border:1px solid var(--border-2);background:var(--surface-3);color:var(--text);font-size:14px;font-family:inherit}
+
+  .bike-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer}
+  .bike-row:last-of-type{border-bottom:none}
+  .bike-row .b-emoji{width:36px;height:36px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;font-size:18px;flex:none}
+  .bike-row .b-main{flex:1;min-width:0}
+  .bike-row .b-name{font-weight:700;font-size:14px}
+  .bike-row .b-sub{font-size:12px;color:var(--muted);margin-top:1px}
+  .bike-row .b-del{border:none;background:none;color:var(--faint);font-size:16px;cursor:pointer;padding:6px}
+
+  #printArea{display:none}
+  @media print{
+    :root{padding:0!important}
+    body{background:#fff!important}
+    body > *:not(#printArea){display:none!important}
+    #printArea{display:block!important;padding:8mm;color:#111;background:#fff;font-family:"Noto Sans KR",sans-serif;font-size:11pt}
+    #printArea h1{font-size:18pt;margin:0 0 2mm}
+    #printArea .p-sub{color:#555;font-size:9.5pt;margin-bottom:5mm}
+    #printArea table{width:100%;border-collapse:collapse;margin:3mm 0 6mm}
+    #printArea th,#printArea td{border:1px solid #bbb;padding:2mm 2.5mm;text-align:left;font-size:9.5pt;vertical-align:top}
+    #printArea th{background:#eee}
+    #printArea td.r,#printArea th.r{text-align:right;white-space:nowrap}
+    #printArea h2{font-size:12pt;margin:5mm 0 1mm}
+    #printArea .p-foot{color:#777;font-size:8.5pt;margin-top:6mm}
+  }
+
+  .log-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 2px 12px}
+  .log-sum b{color:var(--text);font-weight:700}
+
+  /* ---- Pi edition additions ---- */
+  .pi-chip{border:1px solid var(--border-2);background:var(--surface);color:var(--text);border-radius:999px;
+    padding:6px 10px;font-size:12px;font-weight:700;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    cursor:pointer;margin-right:6px;font-family:inherit}
+  .pi-chip .pi-dot{color:var(--accent);margin-right:3px}
+  .pi-row{display:flex;align-items:center;gap:12px}
+  .pi-row .pi-badge{width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+  .pi-row .pi-main{flex:1;min-width:0}
+  .pi-row .pi-name{font-weight:700;font-size:15px}
+  .pi-row .pi-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .w-lang{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+  .w-lang button{border:1px solid var(--border-2);background:transparent;color:var(--muted);border-radius:999px;
+    padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+  .w-lang button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  select{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="icons/icon-192.png" alt="Rider Garage logo">
+      <div>
+        <h1 id="hdrTitle">Rider Garage</h1>
+        <div class="sub" id="hdrSub"></div>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <button class="pi-chip" id="piChip" hidden></button>
+    <button class="icon-btn" id="shareBtn" data-i18n-aria="share_app" aria-label="Share">📤</button>
+    <button class="icon-btn" id="themeBtn" data-i18n-aria="theme" aria-label="Theme">🌗</button>
+  </header>
+
+  <main>
+    <!-- 1. Dashboard -->
+    <section class="screen" id="scr-dash">
+      <div id="sampleBanner" class="banner" hidden><span data-i18n="sample_banner"></span><button id="clearSampleBtn" data-i18n="sample_clear"></button></div>
+      <div id="dashBody"></div>
+    </section>
+
+    <!-- 2. Ride journal -->
+    <section class="screen" id="scr-log" hidden>
+      <div class="screen-title" data-i18n="tab_log_title"></div>
+      <div id="logList"></div>
+    </section>
+
+    <!-- 3. Maintenance book -->
+    <section class="screen" id="scr-maint" hidden>
+      <div class="seg subseg" id="maintSeg">
+        <button data-m="parts" data-i18n="seg_parts"></button>
+        <button data-m="cost" data-i18n="seg_cost"></button>
+        <button data-m="hist" data-i18n="seg_hist"></button>
+      </div>
+      <div id="maintBody"></div>
+    </section>
+
+    <!-- 4. Settings -->
+    <section class="screen" id="scr-set" hidden>
+      <div class="screen-title" data-i18n="tab_set_title"></div>
+
+      <div class="set-group" data-i18n="grp_pi"></div>
+      <div class="card" id="piCard"></div>
+
+      <div class="set-group" data-i18n="grp_garage"></div>
+      <div class="card" id="garageCard"></div>
+
+      <div class="set-group" id="bikeFormTitle"></div>
+      <div class="card">
+        <div class="field"><label for="f-nick" data-i18n="f_nick"></label><input id="f-nick" data-i18n-ph="ph_nick"></div>
+        <div class="two">
+          <div class="field"><label for="f-mfr" data-i18n="f_mfr"></label><input id="f-mfr" data-i18n-ph="ph_mfr"></div>
+          <div class="field"><label for="f-year" data-i18n="f_year"></label><input id="f-year" inputmode="numeric" placeholder="2023"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label for="f-model" data-i18n="f_model"></label><input id="f-model" data-i18n-ph="ph_model"></div>
+          <div class="field"><label for="f-plate" data-i18n="f_plate"></label><input id="f-plate" data-i18n-ph="ph_plate"></div>
+        </div>
+        <div class="field"><label for="f-odo" id="f-odo-label"></label><input id="f-odo" inputmode="numeric" placeholder="0"></div>
+        <div class="field"><label for="f-cat" data-i18n="f_cat"></label>
+          <select id="f-cat">
+            <option value="scooter" data-i18n="cat_scooter"></option>
+            <option value="small" data-i18n="cat_small"></option>
+            <option value="mid" data-i18n="cat_mid"></option>
+            <option value="big" data-i18n="cat_big"></option>
+            <option value="offroad" data-i18n="cat_offroad"></option>
+            <option value="electric" data-i18n="cat_electric"></option>
+            <option value="custom" data-i18n="cat_custom"></option>
+          </select></div>
+        <div class="note" data-i18n="note_any_model"></div>
+        <button class="btn primary block" id="saveSetBtn" style="margin-top:12px;padding:13px" data-i18n="save"></button>
+      </div>
+
+      <div class="set-group" data-i18n="grp_reset_parts"></div>
+      <div class="card">
+        <div class="two">
+          <button class="btn ghost" id="applyPresetBtn" data-i18n="btn_preset"></button>
+          <button class="btn ghost" id="setupWizardBtn" data-i18n="btn_wizard"></button>
+        </div>
+        <div class="note" style="margin-top:10px" data-i18n-html="note_reset_parts"></div>
+      </div>
+
+      <div class="set-group" data-i18n="grp_pref"></div>
+      <div class="card">
+        <div class="field"><label for="f-lang" data-i18n="f_lang"></label>
+          <select id="f-lang"><option value="en">English</option><option value="ko">한국어</option></select></div>
+        <div class="two">
+          <div class="field"><label for="f-unit" data-i18n="f_unit"></label>
+            <select id="f-unit"><option value="km" data-i18n="unit_km"></option><option value="mi" data-i18n="unit_mi"></option></select></div>
+          <div class="field"><label for="f-cur" data-i18n="f_cur"></label><select id="f-cur"></select></div>
+        </div>
+        <div class="note" data-i18n="note_pref"></div>
+      </div>
+
+      <div class="set-group" data-i18n="grp_data"></div>
+      <div class="card">
+        <div class="note" style="margin-bottom:12px" data-i18n="note_data"></div>
+        <div class="two">
+          <button class="btn ghost" id="backupBtn" data-i18n="btn_backup"></button>
+          <button class="btn ghost" id="restoreBtn" data-i18n="btn_restore"></button>
+        </div>
+        <button class="btn ghost block" id="resetBtn" style="margin-top:10px;color:var(--crit)" data-i18n="btn_reset"></button>
+      </div>
+
+      <div class="set-group" data-i18n="grp_about"></div>
+      <div class="card">
+        <div class="info-row"><span class="k" data-i18n="about_dev"></span><b>JayJin</b></div>
+        <div class="info-row"><span class="k" data-i18n="about_contact"></span><a class="link" id="contactLink" href="mailto:kjjr7329@gmail.com">kjjr7329@gmail.com</a></div>
+        <div class="info-row last"><span class="k" data-i18n="about_ver"></span><b class="num" id="verText"></b></div>
+        <button class="btn ghost block" id="shareBtn2" style="margin-top:12px" data-i18n="share_app"></button>
+        <div class="two" style="margin-top:10px">
+          <button class="btn ghost" id="privacyBtn" data-i18n="privacy"></button>
+          <button class="btn ghost" id="termsBtn" data-i18n="terms"></button>
+        </div>
+      </div>
+
+      <div style="text-align:center;color:var(--faint);font-size:11px;margin:22px 0 4px" id="footText"></div>
+    </section>
+  </main>
+
+  <button class="fab" id="fab" data-i18n-aria="q_log" aria-label="New ride" hidden>＋</button>
+
+  <nav class="tabbar">
+    <button data-tab="dash" class="on"><span class="ti">🏠</span><span class="tl" data-i18n="tab_dash"></span></button>
+    <button data-tab="log"><span class="ti">📸</span><span class="tl" data-i18n="tab_log"></span></button>
+    <button data-tab="maint"><span class="ti">🔧</span><span class="tl" data-i18n="tab_maint"></span></button>
+    <button data-tab="set"><span class="ti">⚙️</span><span class="tl" data-i18n="tab_set"></span></button>
+  </nav>
+</div>
+
+<!-- Onboarding -->
+<div class="welcome" id="welcome" hidden>
+  <div class="wrap">
+    <div class="w-lang" id="wLang"><button data-l="en">English</button><button data-l="ko">한국어</button></div>
+    <img class="w-logo" src="icons/icon-512.png" alt="Rider Garage logo">
+    <h1 data-i18n="app_name"></h1>
+    <p class="tag" data-i18n-html="w_tag"></p>
+    <div class="feat"><span class="fi">⏱️</span><div><div class="ft" data-i18n="w_f1"></div><div class="fd" data-i18n="w_f1d"></div></div></div>
+    <div class="feat"><span class="fi">💸</span><div><div class="ft" data-i18n="w_f2"></div><div class="fd" data-i18n="w_f2d"></div></div></div>
+    <div class="feat"><span class="fi">📸</span><div><div class="ft" data-i18n="w_f3"></div><div class="fd" data-i18n="w_f3d"></div></div></div>
+    <div class="feat"><span class="fi">π</span><div><div class="ft" data-i18n="w_f4"></div><div class="fd" data-i18n="w_f4d"></div></div></div>
+    <div class="w-actions">
+      <button class="btn primary" id="wStart" data-i18n="w_start"></button>
+      <button class="btn ghost" id="wSample" data-i18n="w_sample"></button>
+    </div>
+    <p class="w-note" data-i18n="w_note"></p>
+  </div>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap">
+  <div class="backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<!-- Photo viewer -->
+<div class="viewer" id="viewer" hidden>
+  <img id="vImg" alt="">
+  <button class="v-close" id="vClose" aria-label="Close">✕</button>
+  <button class="v-prev" id="vPrev" aria-label="Previous">‹</button>
+  <button class="v-next" id="vNext" aria-label="Next">›</button>
+  <div class="v-count num" id="vCount"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+   Rider Garage — text in English and Korean
+   Add a new language later by copying the "en" block.
+   {name} is replaced with a value at run time.
+   ============================================================ */
+const STR={
+en:{
+  app_name:"Rider Garage",
+  hdr_dash:"Rider Garage",hdr_dash_sub:"What needs attention today",
+  hdr_log:"Ride Journal",hdr_log_sub:"Your rides in photos",
+  hdr_maint:"Maintenance",hdr_maint_sub:"Parts · Costs · Service history",
+  hdr_set:"Settings",hdr_set_sub:"Garage · Pi · Backup",
+  tab_dash:"Home",tab_log:"Journal",tab_maint:"Maintenance",tab_set:"Settings",
+  tab_log_title:"Ride Journal",tab_set_title:"Settings",
+  share_app:"Share the app",theme:"Switch theme",share:"Share",
+  sample_banner:"✦ You are viewing sample data",sample_clear:"Clear & start",
+  seg_parts:"Parts",seg_cost:"Costs",seg_hist:"Service log",
+
+  /* presets */
+  p_oil:"Engine oil",p_oilf:"Oil filter",p_gearoil:"Gear oil",p_belt:"Drive belt & rollers",p_chain:"Chain & sprockets",
+  p_tires:"Front & rear tires",p_pads:"Brake pads",p_airf:"Air filter",p_reduct:"Reduction gear oil",p_bfluid:"Brake fluid",p_tirepress:"Tire pressure check",
+  cat_scooter:"Scooter / underbone",cat_small:"Small manual (up to 250cc)",cat_mid:"Middleweight (250–600cc)",cat_big:"Big bike (600cc+)",
+  cat_offroad:"Off-road / dual sport",cat_electric:"Electric",cat_custom:"Custom",
+  x_fuel:"Fuel",x_maint:"Service & parts",x_ins:"Insurance",x_tax:"Tax & inspection",x_gear:"Gear",x_park:"Parking & tolls",x_etc:"Other",
+  ck_r0:"Tire pressure, wear, debris",ck_r1:"Front & rear brakes work",ck_r2:"Chain (belt) tension & lube",ck_r3:"Headlight, brake light, indicators",
+  ck_r4:"No oil or coolant leaks",ck_r5:"Enough fuel",ck_r6:"Clutch, throttle, mirrors",ck_r7:"Helmet, gloves, protective gear",
+  ck_t0:"License, registration, insurance proof",ck_t1:"Rain gear & waterproof cover",ck_t2:"Puncture kit & basic tools",ck_t3:"Power bank & cables",
+  ck_t4:"Water & snacks",ck_t5:"Spare gloves & warm layer",ck_t6:"Cash & cards",
+
+  /* general */
+  new_bike:"New bike",bike:"Bike",my_bike:"My bike",year_fmt:"{y} model",
+  save:"Save",cancel:"Cancel",delete:"Delete",close:"Close",add:"Add",apply:"Apply",later:"Later",ok:"OK",reset:"Reset",select:"Select",in_use:"In use",
+  date:"Date",item:"Item",memo:"Note",cost:"Cost",title:"Title",place:"Place / route",name:"Name",icon:"Icon",category:"Category",status:"Status",
+  interval:"Interval",last_done:"Last done",odometer:"Odometer",untitled:"Untitled",ride_log:"Ride log",
+
+  /* status */
+  st_good:"OK",st_none:"No interval",st_crit:"Replace now",st_warn:"Due soon",
+  txt_set_cycle:"Set an interval",txt_months_left:"about {n} mo left",txt_days_left:"{n} days left",txt_today:"Due today",
+  txt_days_over:"{n} days overdue",txt_dist_left:"{d} {u} left",txt_dist_over:"{d} {u} over",
+  months_fmt:"{n} mo",or_join:" or ",not_set:"Not set",d_today:"Today",every:"Every {v}",last_at:"last {v}",
+
+  /* dashboard */
+  my_garage:"My garage",bikes_n:"· {n} bikes",odo_total:"Total odometer",odo_update:"Update odometer",
+  cta_title:"Add your bike first",cta_desc:"Enter the make and model to start maintenance reminders.",cta_btn:"Add my bike",
+  todo_title:"Needs attention",all_parts:"All parts",todo_more:"+{n} more",all_good:"All good",
+  next_change:"Next: {n} · {s}",add_parts_hint:"Add parts to track",
+  q_check:"Pre-ride check",q_cost:"Log cost",q_hist:"Log service",q_log:"New ride",
+  chk_never:"Not yet",chk_today:"Today",chk_days_ago:" days ago",
+  this_month:"This month",this_year:"This year",all_time:"All time",
+  tile_spent:"Spent",tile_rides:"Rides",times_unit:"",rides_unit:" rides",
+  recent_ride:"Latest ride",all_logs:"All rides",ridden_fmt:"{d} {u} ridden",odo_at:"odometer {v}",
+  no_logs_dash:"No rides yet · tap [New ride] to log your first one",
+
+  /* maintenance */
+  parts_life:"Parts life",parts_hint:"{n} items · most urgent first",add_part:"Add a part",mark_replaced:"Mark as replaced",
+  spent_month:"Spent this month",spent_year:"Spent this year",spent_all:"Total spent",
+  avg_eco:"Avg. fuel economy",eco_basis:"Based on {n} fill-ups · full-tank estimate",
+  ins_expiry:"Insurance renewal",no_insurer:"Insurer not entered",expires:"renews {d}",
+  add_cost:"Add cost",cost_edit:"Edit cost",entries:"Entries",entries_hint:"{n} · includes service costs",
+  no_costs_html:"No costs in this period<br>Log fuel, insurance, gear and more<br><span style=\"font-size:12px\">Add liters and odometer to fuel entries to get fuel economy</span>",
+  add_hist:"Add service record",report:"Service history report",hist_edit:"Edit service record",hist_replaced:"Log replacement",
+  no_hist_html:"No service records yet<br>Log each change or repair to build your history",
+  hist_note:"Tap a record to edit or delete it. The service report is great proof of care when you sell your bike.",
+
+  /* journal */
+  no_logs_html:"Tap ＋ to log<br>your first ride<br><span style=\"font-size:12px\">You can add several photos</span>",
+  log_new:"New ride",log_edit:"Edit ride",photos_label:"Photos · up to {n}",
+  photos_note:"Tap ＋ to pick several photos at once. The first photo's date fills in automatically.",
+  day_dist:"Distance ridden ({u})",ph_ltitle:"e.g. Coastal morning ride",ph_lplace:"e.g. Pacific Coast Highway",ph_lmemo:"How was the ride?",
+  photo_remove:"Remove photo",photo_add:"Add photos",
+
+  /* sheets */
+  odo_now:"current odometer ({u})",odo_note:"Type the number on your odometer. Reminders update automatically.",
+  part_add:"Add part",part_edit:"Edit part",ph_part:"e.g. Engine oil",
+  cycle_dist:"Interval ({u})",ph_cycle:"Leave blank if none",cycle_months:"or months (optional)",
+  last_dist:"Last changed at ({u})",last_date:"Last changed on",
+  part_note_html:"If you enter both distance and months, we remind you <b>whichever comes first</b>. If you ride little, add months too.",
+  odo_label:"Odometer ({u})",cost_opt:"Cost ({c}, optional)",memo_opt:"Note (optional)",ph_hmemo:"e.g. OEM parts, my usual shop",
+  hist_sheet_note:"If the item matches a part name, that part's last change is updated too. Costs also appear in the Costs tab.",
+  amount:"Amount ({c})",fuel_vol:"Fuel ({v}, optional)",fuel_odo:"Odometer at fill-up ({u}, optional)",now_fmt:"now {v}",
+  fuel_note_html:"Enter both and <b>fuel economy is calculated</b>, and the odometer is synced. (Most accurate on full-tank fill-ups.)",
+  insurer_opt:"Insurer (optional)",ph_insurer:"Your insurer",expiry_opt:"Renewal date (optional)",
+  ins_note:"With a renewal date we remind you on Home from 30 days before.",ph_xmemo:"e.g. Premium, full tank",
+
+  /* report */
+  odo_short:"odometer {v}",rp_records:"Service records ({n} · total {s})",rp_date:"Created {d}",rp_none:"No records",
+  rp_parts:"Current parts status",rp_made:"Made with Rider Garage",
+  rp_foot:"This report contains records entered by the owner in the Rider Garage app.",
+  rp_note:"Service records and parts status on one page. Paste it into a sale listing or save it as PDF.",
+  copy_text:"Copy text",print_pdf:"Print · PDF",
+
+  /* checklist */
+  tour_kit:"Touring kit",ck_progress:"{d} / {n} done",ck_empty:"No items. Add some below.",ck_add_ph:"Add your own item (e.g. charge headset)",
+  ck_done:"Check complete",ck_reset:"Uncheck all",
+
+  /* garage & settings */
+  add_bike:"Add bike",garage_note:"Tap a bike to switch to it. Parts, costs and rides are kept separately for each bike.",
+  bike_form:"Selected bike · {n}",del_bike_q:"Delete {n}?",
+  del_bike_note:"All parts, costs, service records and rides (with photos) for this bike will be deleted. This can't be undone.",
+  grp_pi:"Pi account",grp_garage:"My garage",
+  f_nick:"Nickname (optional)",ph_nick:"e.g. Orange",f_mfr:"Make",ph_mfr:"e.g. Honda",f_year:"Year",f_model:"Model",ph_model:"e.g. CB650R",
+  f_plate:"Plate",ph_plate:"e.g. MOTO 650",f_cat:"Bike type (sets default intervals)",
+  note_any_model:"You can type any make and model.",
+  grp_reset_parts:"Reset parts",btn_preset:"Use type defaults",btn_wizard:"New / used setup",
+  note_reset_parts:"<b>Use type defaults</b>: replace the parts list and intervals with the defaults for the bike type above. <b>New / used setup</b>: set every part's last change in one go.",
+  grp_pref:"Language & units",f_lang:"Language",f_unit:"Distance",unit_km:"Kilometers (km)",unit_mi:"Miles (mi)",f_cur:"Currency",
+  note_pref:"Records are kept in one format, so switching units converts the numbers you see. Changing currency changes the symbol only (no exchange rate).",
+  grp_data:"Data",note_data:"All records are stored only on this device, in this browser. Export a backup before changing phones.",
+  btn_backup:"Export backup",btn_restore:"Import backup",btn_reset:"Reset everything",
+  grp_about:"About",about_dev:"Developer",about_contact:"Contact",about_ver:"Version",privacy:"Privacy policy",terms:"Terms of use",
+  foot:"Rider Garage v{v} · made by JayJin for Pi Network",
+  preset_q:"Apply {c} defaults?",
+  preset_note:"Replaces the parts list and intervals with the defaults for the selected bike type. Last-change values for parts with the same name are kept. (These are general guides — adjust to your owner's manual.)",
+  wz_title:"Parts first setup",wz_note:"Tell us how you got the bike and we'll set each part's last change sensibly.",
+  wz_new:"New / just serviced",wz_used:"Used / history unknown",wz_unknown:"blank if unknown",wz_aria:"{n} last changed at",
+  wz_new_note:"For a new bike, leave blanks and everything counts as fresh from the current odometer. Only enter parts you serviced recently.",
+  wz_used_note:"For a used bike, enter only what you know. Unknown items are marked as 'check / replace' to stay safe.",
+  reset_q:"Reset everything?",reset_note:"All bikes, records and photos will be deleted and you start empty. This can't be undone.",
+  bk_note_html:"Back up before changing phone or browser. <b>Save file</b> includes photos; <b>Copy text</b> has records only (no photos).",
+  bk_file:"Save backup file (with photos)",bk_copy:"Copy as text (no photos)",
+  bk_where:"The file goes to your phone's Downloads folder. Keep a copy in cloud storage or send it to yourself.",
+  rs_note_html:"Importing <b>replaces</b> your current records with the backup.",rs_pick:"Choose backup file",
+  rs_paste:"Or paste backup text",rs_paste_ph:"Paste backup here",rs_text_btn:"Import text",
+  share_text:"Motorcycle maintenance reminders, cost log and ride journal — on Pi Network. Free to use!",
+
+  /* welcome */
+  w_tag:"Maintenance, costs and ride journal<br>for your motorcycle — simple and in one place.",
+  w_f1:"Service reminders",w_f1d:"Oil, chain, tires… by distance or time, at a glance.",
+  w_f2:"Cost log & pre-ride check",w_f2d:"Fuel, economy, insurance — plus a 1-minute safety checklist.",
+  w_f3:"Ride journal with photos",w_f3d:"Several photos and notes for every route you ride.",
+  w_f4:"Sign in with Pi",w_f4d:"Your Pi account, no passwords. Records stay on your phone.",
+  w_start:"Add my bike & start",w_sample:"Explore with sample data",w_note:"Works best in the Pi Browser.",
+
+  /* Pi */
+  pi_signed:"Signed in with Pi Network",pi_verified:"Verified",pi_connecting:"Connecting to Pi…",pi_wait:"Please approve in the Pi Browser",
+  pi_guest:"Not signed in",pi_need_browser:"Open this app in the Pi Browser to sign in with Pi",pi_failed:"Sign-in didn't finish. Please try again.",
+  pi_not_signed:"Sign in to connect your Pi account",pi_login:"Sign in with Pi",
+  pi_note_in:"Your garage records stay on this phone. Garage Pro, paid with Pi, is coming soon.",
+  pi_note_out:"Everything else in the app works without signing in.",
+
+  /* toasts */
+  t_storage_full:"Storage is full · please back up in Settings",t_odo_done:"Odometer updated",
+  t_need_name:"Enter a name",t_need_cycle:"Enter an interval in distance or months",t_need_date:"Months need a last-changed date",
+  t_saved:"Saved",t_deleted:"Deleted",t_updated:"Updated",t_need_item:"Enter an item",
+  t_odo_synced:"Saved · odometer set to {v}",t_hist_added:"Service record added",t_need_amount:"Enter an amount",t_cost_added:"Cost logged",
+  t_report_copied:"Report copied · paste it anywhere",t_no_print:"Printing isn't available here · use [Copy text]",
+  t_ck_need:"Type an item to add",t_ck_left:"{n} left · check them all first",t_ck_ok:"All checked! Ride safe 🏍️",
+  t_max_photos:"Up to {n} photos",t_need_title:"Add a title or a photo",t_log_saved:"Ride saved",t_photos_cut:"Max {n} photos, so {k} were added",
+  t_copied:"Copied · paste it anywhere",t_copy_fail:"Copy failed · long-press to copy",t_log_copied:"Ride copied · paste it anywhere",
+  t_switched:"Switched to {n}",t_new_bike:"Enter the new bike's details and tap [Save]",
+  t_lang:"Language changed",t_unit:"Distances now shown in {u}",t_cur:"Currency: {c}",t_custom:"For 'Custom', edit each part yourself",
+  t_preset:"Default intervals applied",t_wz_done:"Parts setup complete",t_reset:"Everything was reset",
+  t_bk_saved:"Backup saved · check your Downloads",t_bk_fail:"Can't save files here · use Copy text",t_bk_copied:"Backup copied · paste it into notes to keep it",
+  t_restored:"Restored",t_bad_file:"That backup file isn't valid",t_bad_format:"That text isn't a valid backup",
+  t_link_copied:"Link copied · send it to a friend",t_sample_cleared:"Sample cleared · add your bike",
+  t_sample_loaded:"Sample data loaded",t_register:"Add your bike",
+  t_pi_open:"Open in the Pi Browser to sign in with Pi",t_pi_hi:"Welcome, @{n}!",t_pi_fail:"Pi sign-in failed · try again"
+},
+ko:{
+  app_name:"라이더 개러지",
+  hdr_dash:"라이더 개러지",hdr_dash_sub:"오늘 챙길 것 한눈에",
+  hdr_log:"라이딩 일지",hdr_log_sub:"사진으로 남기는 라이딩 기록",
+  hdr_maint:"차계부",hdr_maint_sub:"소모품 · 비용 · 정비 기록",
+  hdr_set:"설정",hdr_set_sub:"차고 · 파이 · 백업",
+  tab_dash:"대시보드",tab_log:"일지",tab_maint:"차계부",tab_set:"설정",
+  tab_log_title:"라이딩 일지",tab_set_title:"설정",
+  share_app:"앱 공유하기",theme:"테마 전환",share:"공유",
+  sample_banner:"✦ 체험(샘플) 데이터를 보는 중입니다",sample_clear:"지우고 시작",
+  seg_parts:"소모품",seg_cost:"비용",seg_hist:"정비 기록",
+
+  p_oil:"엔진오일",p_oilf:"오일필터",p_gearoil:"기어오일",p_belt:"구동벨트·롤러",p_chain:"체인·스프라켓",
+  p_tires:"앞·뒤 타이어",p_pads:"브레이크 패드",p_airf:"에어필터",p_reduct:"감속기 오일",p_bfluid:"브레이크 오일",p_tirepress:"타이어 공기압 점검",
+  cat_scooter:"스쿠터·언더본",cat_small:"소형 매뉴얼 (~250cc)",cat_mid:"미들급 (250~600cc)",cat_big:"대배기량 (600cc~)",
+  cat_offroad:"오프로드·듀얼",cat_electric:"전기 바이크",cat_custom:"직접 설정",
+  x_fuel:"주유",x_maint:"정비·부품",x_ins:"보험",x_tax:"세금·검사",x_gear:"용품·장비",x_park:"주차·통행",x_etc:"기타",
+  ck_r0:"타이어 공기압·마모·이물질",ck_r1:"앞·뒤 브레이크 작동",ck_r2:"체인(벨트) 장력·윤활",ck_r3:"전조등·브레이크등·방향지시등",
+  ck_r4:"엔진오일·냉각수 누유 없음",ck_r5:"연료 충분",ck_r6:"클러치·스로틀·미러",ck_r7:"헬멧·장갑·보호장구",
+  ck_t0:"면허증·등록증·보험 가입 증명",ck_t1:"우비·방수 커버",ck_t2:"펑크 수리킷·기본 공구",ck_t3:"보조배터리·충전 케이블",
+  ck_t4:"물·간식",ck_t5:"여벌 장갑·방한 내피",ck_t6:"현금·카드",
+
+  new_bike:"새 바이크",bike:"바이크",my_bike:"내 바이크",year_fmt:"{y}년식",
+  save:"저장",cancel:"취소",delete:"삭제",close:"닫기",add:"추가",apply:"적용",later:"나중에",ok:"확인",reset:"초기화",select:"선택",in_use:"사용 중",
+  date:"날짜",item:"항목",memo:"메모",cost:"비용",title:"제목",place:"방문지 / 코스",name:"이름",icon:"아이콘",category:"분류",status:"상태",
+  interval:"교체주기",last_done:"최근 교체",odometer:"주행거리",untitled:"제목 없음",ride_log:"라이딩 일지",
+
+  st_good:"여유",st_none:"주기 없음",st_crit:"교체 필요",st_warn:"교체 임박",
+  txt_set_cycle:"주기를 설정해 주세요",txt_months_left:"약 {n}개월 남음",txt_days_left:"{n}일 남음",txt_today:"오늘까지",
+  txt_days_over:"{n}일 지남",txt_dist_left:"남은 {d}{u}",txt_dist_over:"{d}{u} 초과",
+  months_fmt:"{n}개월",or_join:" 또는 ",not_set:"미설정",d_today:"오늘",every:"주기 {v}",last_at:"최근 {v}",
+
+  my_garage:"내 차고",bikes_n:"{n}대",odo_total:"총 누적 주행거리",odo_update:"계기판 갱신",
+  cta_title:"먼저 내 바이크를 등록해 주세요",cta_desc:"제조사·모델만 넣으면 소모품 알림이 시작돼요.",cta_btn:"바이크 등록하기",
+  todo_title:"지금 챙길 것",all_parts:"소모품 전체",todo_more:"외 {n}건 더 있어요",all_good:"모두 양호해요",
+  next_change:"다음 교체: {n} · {s}",add_parts_hint:"소모품 항목을 추가해 보세요",
+  q_check:"출발 전 점검",q_cost:"비용 기록",q_hist:"정비 기록",q_log:"일지 쓰기",
+  chk_never:"아직",chk_today:"오늘",chk_days_ago:"일 전",
+  this_month:"이번 달",this_year:"올해",all_time:"전체",
+  tile_spent:"지출",tile_rides:"라이딩",times_unit:"회",rides_unit:"회",
+  recent_ride:"최근 라이딩",all_logs:"일지 전체",ridden_fmt:"{d}{u} 주행",odo_at:"누적 {v}",
+  no_logs_dash:"아직 일지가 없어요 · [일지 쓰기]로 첫 기록을 남겨보세요",
+
+  parts_life:"소모품 수명",parts_hint:"{n}개 항목 · 급한 순",add_part:"소모품 항목 추가",mark_replaced:"교체 완료",
+  spent_month:"이번 달 지출",spent_year:"올해 지출",spent_all:"누적 지출",
+  avg_eco:"평균 연비",eco_basis:"주유 {n}회 기록 기준 · 가득 주유 기준 대략값",
+  ins_expiry:"보험 만기",no_insurer:"보험사 미입력",expires:"만기 {d}",
+  add_cost:"비용 추가",cost_edit:"비용 수정",entries:"내역",entries_hint:"{n}건 · 정비 기록의 비용 포함",
+  no_costs_html:"이 기간에 기록된 비용이 없어요<br>주유·보험·용품 등을 남겨보세요<br><span style=\"font-size:12px\">주유량과 주행거리를 같이 적으면 연비가 계산돼요</span>",
+  add_hist:"정비 기록 추가",report:"정비 이력서",hist_edit:"정비 기록 수정",hist_replaced:"교체 완료 기록",
+  no_hist_html:"정비 기록이 없습니다<br>교체·수리할 때마다 남겨두면 이력서가 돼요",
+  hist_note:"기록을 누르면 수정·삭제할 수 있어요. [정비 이력서]는 중고로 팔 때 관리 이력 증빙으로 쓰기 좋아요.",
+
+  no_logs_html:"＋ 버튼을 눌러<br>첫 라이딩 일지를 남겨보세요<br><span style=\"font-size:12px\">사진은 여러 장 넣을 수 있어요</span>",
+  log_new:"새 라이딩 일지",log_edit:"일지 편집",photos_label:"사진 · 여러 장 가능 (최대 {n}장)",
+  photos_note:"＋를 눌러 갤러리에서 여러 장을 한 번에 고를 수 있어요. 첫 사진의 촬영 날짜가 자동 입력됩니다.",
+  day_dist:"그날 달린 거리 ({u})",ph_ltitle:"예: 남한강 라이딩",ph_lplace:"예: 양평 두물머리",ph_lmemo:"오늘의 라이딩은 어땠나요?",
+  photo_remove:"사진 빼기",photo_add:"사진 추가",
+
+  odo_now:"현재 누적 주행거리 ({u})",odo_note:"계기판 숫자를 보고 그대로 입력하세요. 소모품 알림이 자동 갱신됩니다.",
+  part_add:"소모품 추가",part_edit:"소모품 편집",ph_part:"예: 엔진오일",
+  cycle_dist:"교체주기 ({u})",ph_cycle:"거리 기준 없으면 비움",cycle_months:"또는 (개월, 선택)",
+  last_dist:"최근 교체 시점 ({u})",last_date:"최근 교체일",
+  part_note_html:"거리와 개월을 둘 다 넣으면 <b>먼저 도래하는 쪽</b>으로 알려드려요. 적게 타는 분은 개월도 넣어두세요.",
+  odo_label:"주행거리 ({u})",cost_opt:"비용 ({c}, 선택)",memo_opt:"메모 (선택)",ph_hmemo:"예: 순정 부품, 단골 정비소",
+  hist_sheet_note:"항목이 소모품 이름과 같으면 그 소모품의 '최근 교체 시점·교체일'도 자동으로 갱신돼요. 비용은 [비용] 탭에 함께 집계됩니다.",
+  amount:"금액 ({c})",fuel_vol:"주유량 ({v}, 선택)",fuel_odo:"주유 시 주행거리 ({u}, 선택)",now_fmt:"현재 {v}",
+  fuel_note_html:"둘 다 적으면 <b>연비가 자동 계산</b>되고, 계기판 주행거리도 이 숫자로 맞춰져요. (가득 넣을 때 적으면 정확해요)",
+  insurer_opt:"보험사 (선택)",ph_insurer:"가입한 보험사",expiry_opt:"만기일 (선택)",
+  ins_note:"만기일을 넣으면 30일 전부터 대시보드 '지금 챙길 것'에 알려드려요.",ph_xmemo:"예: 고급유 가득 / 책임+종합",
+
+  odo_short:"누적 {v}",rp_records:"정비 기록 ({n}건 · 합계 {s})",rp_date:"작성일 {d}",rp_none:"기록 없음",
+  rp_parts:"소모품 현재 상태",rp_made:"라이더 개러지로 기록",
+  rp_foot:"본 이력서는 소유자가 '라이더 개러지' 앱에 직접 기록한 내용입니다.",
+  rp_note:"정비 기록과 소모품 상태를 한 장으로 정리했어요. 중고 거래 글에 붙이거나 PDF로 저장해 두세요.",
+  copy_text:"글 복사",print_pdf:"인쇄 · PDF",
+
+  tour_kit:"투어 준비물",ck_progress:"{d} / {n} 완료",ck_empty:"항목이 없어요. 아래에서 추가하세요.",ck_add_ph:"항목 직접 추가 (예: 헤드셋 충전)",
+  ck_done:"점검 완료",ck_reset:"체크 모두 해제",
+
+  add_bike:"바이크 추가",garage_note:"바이크를 누르면 그 바이크로 전환돼요. 소모품·비용·일지는 바이크별로 따로 기록됩니다.",
+  bike_form:"선택한 바이크 정보 · {n}",del_bike_q:"{n} 삭제할까요?",
+  del_bike_note:"이 바이크의 소모품·비용·정비 기록·일지(사진 포함)가 모두 지워집니다. 되돌릴 수 없어요.",
+  grp_pi:"파이 계정",grp_garage:"내 차고",
+  f_nick:"애칭 (선택)",ph_nick:"예: 주황이",f_mfr:"제조사",ph_mfr:"예: 혼다",f_year:"연식",f_model:"모델",ph_model:"예: CB650R",
+  f_plate:"번호판",ph_plate:"12가 3456",f_cat:"차종 타입 (교환주기 자동 설정)",
+  note_any_model:"제조사·모델은 어떤 기종이든 직접 입력할 수 있어요.",
+  grp_reset_parts:"소모품 다시 설정",btn_preset:"차종 기본 주기로",btn_wizard:"신차·중고 초기 등록",
+  note_reset_parts:"<b>차종 기본 주기로</b>: 위 '차종 타입'에 맞는 소모품 목록·주기로 바꿔요. <b>신차·중고 초기 등록</b>: 소모품의 '최근 교체 시점'을 한 번에 맞춰요.",
+  grp_pref:"언어 · 단위",f_lang:"언어",f_unit:"거리 단위",unit_km:"킬로미터 (km)",unit_mi:"마일 (mi)",f_cur:"통화",
+  note_pref:"기록은 한 가지 기준으로 저장되므로 단위를 바꾸면 보이는 숫자가 자동 환산돼요. 통화는 표시 기호만 바뀌어요(환율 계산 없음).",
+  grp_data:"데이터",note_data:"모든 기록은 이 기기·이 브라우저에만 저장됩니다. 폰을 바꾸기 전에 백업해 두세요.",
+  btn_backup:"백업 내보내기",btn_restore:"백업 불러오기",btn_reset:"전체 초기화",
+  grp_about:"앱 정보",about_dev:"운영",about_contact:"문의",about_ver:"버전",privacy:"개인정보 처리방침",terms:"이용약관",
+  foot:"라이더 개러지 v{v} · 운영 제이진 · Pi Network 전용",
+  preset_q:"{c} 기본 주기 적용",
+  preset_note:"위에서 고른 차종 타입에 맞는 소모품 목록과 교환주기로 바꿉니다. 같은 이름 항목의 '최근 교체 시점'은 유지돼요. (일반 가이드 값이라 정비매뉴얼에 맞춰 조정하세요.)",
+  wz_title:"소모품 초기 등록",wz_note:"바이크를 어떻게 들였는지 고르면, 소모품 '최근 교체 시점'을 알맞게 잡아줍니다.",
+  wz_new:"신차·갓 정비",wz_used:"중고·이력 모름",wz_unknown:"모르면 비움",wz_aria:"{n} 최근 교체 주행거리",
+  wz_new_note:"신차는 비워두면 전부 현재 주행거리 기준 '새것'으로 잡습니다. 최근에 정비한 항목만 그 주행거리를 넣으세요.",
+  wz_used_note:"중고는 아는 교체 시점(그때 주행거리)만 넣으세요. 모르는 항목은 비워두면 '점검/교체 필요'로 안전하게 표시됩니다.",
+  reset_q:"전체 초기화할까요?",reset_note:"모든 바이크와 기록·사진이 지워지고 빈 상태로 시작합니다. 되돌릴 수 없어요.",
+  bk_note_html:"폰이나 브라우저를 바꾸기 전에 백업해 두세요. <b>파일 저장</b>은 사진까지 모두 담기고, <b>텍스트 복사</b>는 사진을 뺀 기록만 담겨요.",
+  bk_file:"백업 파일 저장 (사진 포함)",bk_copy:"텍스트로 복사 (사진 제외)",
+  bk_where:"저장된 파일은 폰의 '다운로드' 폴더에 들어가요. 카톡 '나에게 보내기'나 드라이브에 올려두면 안전합니다.",
+  rs_note_html:"불러오면 지금 기록이 백업 내용으로 <b>바뀝니다</b>.",rs_pick:"백업 파일 선택",
+  rs_paste:"또는 복사해 둔 백업 텍스트 붙여넣기",rs_paste_ph:"여기에 백업 내용 붙여넣기",rs_text_btn:"텍스트로 불러오기",
+  share_text:"바이크 정비 알림 + 비용 장부 + 라이딩 일지 앱, 파이 네트워크에서 무료로 써보세요!",
+
+  w_tag:"내 바이크 정비·비용·라이딩 일지를<br>한 앱에서, 가장 간단하게.",
+  w_f1:"교체 시점 자동 알림",w_f1d:"엔진오일·체인·타이어… 주행거리나 기간 기준으로 한눈에.",
+  w_f2:"비용·보험 장부와 출발 전 점검",w_f2d:"주유·연비·보험료 기록, 1분 안전 체크리스트까지.",
+  w_f3:"사진으로 남기는 라이딩 일지",w_f3d:"사진 여러 장과 메모로 그날의 코스를 기록.",
+  w_f4:"파이 계정으로 로그인",w_f4d:"비밀번호 없이 파이 계정으로. 기록은 내 폰에만 저장돼요.",
+  w_start:"내 바이크 등록하고 시작",w_sample:"샘플로 둘러보기",w_note:"Pi 브라우저에서 가장 잘 작동해요.",
+
+  pi_signed:"파이 네트워크로 로그인됨",pi_verified:"인증됨",pi_connecting:"파이에 연결 중…",pi_wait:"Pi 브라우저에서 승인해 주세요",
+  pi_guest:"로그인 안 됨",pi_need_browser:"Pi 브라우저에서 열면 파이 계정으로 로그인할 수 있어요",pi_failed:"로그인이 끝나지 않았어요. 다시 시도해 주세요.",
+  pi_not_signed:"로그인하면 파이 계정이 연결돼요",pi_login:"파이로 로그인",
+  pi_note_in:"차고 기록은 이 폰에만 저장돼요. 파이로 결제하는 Garage Pro가 곧 추가됩니다.",
+  pi_note_out:"로그인하지 않아도 앱의 다른 기능은 모두 쓸 수 있어요.",
+
+  t_storage_full:"저장 공간이 부족해요 · 설정에서 백업해 주세요",t_odo_done:"주행거리 갱신 완료",
+  t_need_name:"이름을 입력하세요",t_need_cycle:"교체주기를 거리나 개월 중 하나는 넣어주세요",t_need_date:"개월 기준을 쓰려면 최근 교체일을 넣어주세요",
+  t_saved:"저장되었습니다",t_deleted:"삭제되었습니다",t_updated:"수정되었습니다",t_need_item:"항목을 입력하세요",
+  t_odo_synced:"기록 완료 · 계기판도 {v}로 맞췄어요",t_hist_added:"정비 기록이 추가됐어요",t_need_amount:"금액을 입력하세요",t_cost_added:"비용이 기록됐어요",
+  t_report_copied:"이력서가 복사됐어요 · 붙여넣기 하세요",t_no_print:"이 화면에선 인쇄가 안 돼요 · [글 복사]를 써주세요",
+  t_ck_need:"추가할 항목을 적어주세요",t_ck_left:"아직 {n}개 남았어요 · 다 확인하고 눌러주세요",t_ck_ok:"점검 완료! 안전 라이딩 하세요 🏍️",
+  t_max_photos:"사진은 최대 {n}장까지예요",t_need_title:"제목이나 사진을 넣어주세요",t_log_saved:"일지가 저장되었습니다",t_photos_cut:"최대 {n}장까지라 {k}장만 넣었어요",
+  t_copied:"복사됐어요 · 붙여넣기 하세요",t_copy_fail:"복사 실패 · 길게 눌러 복사하세요",t_log_copied:"일지 내용이 복사됐어요 · 붙여넣기 하세요",
+  t_switched:"{n} 바이크로 전환했어요",t_new_bike:"새 바이크 정보를 입력하고 [저장]을 눌러주세요",
+  t_lang:"언어를 바꿨어요",t_unit:"이제 거리를 {u}로 표시해요",t_cur:"통화: {c}",t_custom:"'직접 설정'은 항목을 직접 편집하세요",
+  t_preset:"기본 교환주기를 적용했어요",t_wz_done:"소모품 초기 설정 완료",t_reset:"초기화되었습니다",
+  t_bk_saved:"백업 파일을 저장했어요 · 다운로드 폴더 확인",t_bk_fail:"파일 저장이 안 되는 환경이에요 · 텍스트 복사를 써주세요",t_bk_copied:"백업 내용이 복사됐어요 · 메모장에 붙여넣어 보관하세요",
+  t_restored:"복원되었습니다",t_bad_file:"백업 파일 형식이 올바르지 않아요",t_bad_format:"형식이 올바르지 않아요",
+  t_link_copied:"앱 링크가 복사됐어요 · 친구에게 보내세요",t_sample_cleared:"샘플을 지웠어요 · 내 바이크를 등록하세요",
+  t_sample_loaded:"샘플 데이터를 불러왔어요",t_register:"내 바이크를 등록해 주세요",
+  t_pi_open:"Pi 브라우저에서 열어야 파이로 로그인할 수 있어요",t_pi_hi:"@{n}님, 반가워요!",t_pi_fail:"파이 로그인에 실패했어요 · 다시 시도해 주세요"
+}
+};
+
+STR.en.pv_body="Rider Garage (\"the app\") helps motorcycle riders keep maintenance, cost and ride records.\nDeveloper: JayJin · Contact: {mail}\n\n1. Records stay on your device\n· Bike details, parts and service records, costs (including insurance), ride journal entries and photos are stored only in the browser on your device (localStorage and IndexedDB).\n· These records are not sent to our server or to anyone else. We cannot see them.\n· If you clear browser data or change devices, they are deleted. Please use Settings > Export backup.\n\n2. Pi Network account\n· In the Pi Browser you sign in with Pi Network. The app asks for your Pi username and the payments permission.\n· Your access token is sent to our server only to verify it with Pi Network (api.minepi.com). We do not store your username, user ID or token.\n· If paid features are offered, payments are processed by Pi Network. We keep only what is needed to confirm a purchase (payment ID, Pi user ID, item and date).\n\n3. No tracking, no ads\n· The app uses no analytics, no advertising and no third-party trackers.\n· The app loads fonts from Google Fonts and the Pi SDK from Pi Network. Like any web request, these services may see your IP address.\n\n4. Your choices\n· You can delete everything at any time with Settings > Reset everything.\n· For questions or deletion requests, email {mail}.\n\nThis policy may be updated when the app changes. Last updated: 2026-11-27 (v{ver})";
+STR.en.tm_body="By using Rider Garage (\"the app\") you agree to these terms.\n\n1. The service\n· The app is a personal record tool for motorcycle maintenance, costs and rides. Basic features are free.\n· Default maintenance intervals are general guides only. Always follow your bike's owner's manual and a qualified mechanic. You are responsible for the safety and maintenance of your vehicle.\n\n2. Your data\n· Your records are stored on your own device. You are responsible for keeping backups. We are not liable for data lost because browser data was cleared, a device was changed or lost, or for similar reasons.\n\n3. Pi Network\n· Sign-in and any payments use Pi Network. Pi Network's own terms also apply.\n· Paid features, if offered, are described in the app before you pay. Payments are made only in Pi.\n\n4. Acceptable use\n· Do not misuse the app, attack it, or try to access other people's data.\n\n5. Disclaimer\n· The app is provided \"as is\" without warranties. To the extent permitted by law, the developer is not liable for indirect or consequential damages.\n\n6. Changes and contact\n· These terms may be updated when the app changes. Contact: {mail}\n\nLast updated: 2026-11-27 (v{ver})";
+STR.ko.pv_body="라이더 개러지(이하 \"앱\")는 라이더의 바이크 정비·비용·라이딩 기록을 돕는 서비스입니다.\n운영: 제이진 · 문의: {mail}\n\n1. 기록은 내 기기에만 저장됩니다\n· 바이크 정보, 소모품·정비 기록, 비용(보험 포함), 라이딩 일지, 사진은 모두 사용자 기기의 브라우저(localStorage·IndexedDB)에만 저장됩니다.\n· 이 기록은 운영자 서버나 다른 곳으로 전송되지 않으며, 운영자도 볼 수 없습니다.\n· 브라우저 데이터를 지우거나 기기를 바꾸면 기록도 사라집니다. 설정 > 백업 내보내기를 이용해 주세요.\n\n2. 파이 네트워크 계정\n· Pi 브라우저에서는 파이 네트워크 계정으로 로그인합니다. 앱은 파이 사용자 이름(username)과 결제(payments) 권한을 요청합니다.\n· 접속 토큰은 파이 네트워크(api.minepi.com)에 확인하기 위해서만 운영자 서버로 전달되며, 사용자 이름·사용자 ID·토큰은 저장하지 않습니다.\n· 유료 기능이 제공되는 경우 결제는 파이 네트워크가 처리하며, 운영자는 구매 확인에 필요한 정보(결제 ID, 파이 사용자 ID, 상품, 날짜)만 보관합니다.\n\n3. 추적·광고 없음\n· 방문 통계, 광고, 제3자 추적 도구를 사용하지 않습니다.\n· 앱은 Google Fonts에서 글꼴을, 파이 네트워크에서 Pi SDK를 불러옵니다. 일반적인 웹 요청과 같이 이 서비스들이 접속 IP 주소를 볼 수 있습니다.\n\n4. 사용자의 선택\n· 설정 > 전체 초기화로 언제든 모든 기록을 지울 수 있습니다.\n· 문의나 삭제 요청은 {mail} 로 보내 주세요.\n\n본 방침은 서비스 변경에 따라 업데이트될 수 있습니다. 최종 수정일: 2026-11-27 (v{ver})";
+STR.ko.tm_body="라이더 개러지(이하 \"앱\")를 이용하면 아래 약관에 동의한 것으로 봅니다.\n\n1. 서비스\n· 앱은 바이크 정비·비용·라이딩을 기록하는 개인용 도구이며, 기본 기능은 무료입니다.\n· 기본 교환주기는 일반적인 참고값입니다. 반드시 차량 정비매뉴얼과 전문 정비사의 안내를 따르세요. 차량의 안전과 정비 책임은 사용자에게 있습니다.\n\n2. 사용자 데이터\n· 기록은 사용자 기기에 저장되며, 백업은 사용자가 직접 관리합니다. 브라우저 데이터 삭제, 기기 변경·분실 등으로 잃어버린 데이터에 대해 운영자는 책임지지 않습니다.\n\n3. 파이 네트워크\n· 로그인과 결제는 파이 네트워크를 이용하며, 파이 네트워크의 약관도 함께 적용됩니다.\n· 유료 기능이 제공되는 경우 결제 전에 앱 안에서 내용을 안내하며, 결제는 파이(Pi)로만 이루어집니다.\n\n4. 이용 제한\n· 앱을 악용하거나 공격하거나, 다른 사람의 데이터에 접근하려 해서는 안 됩니다.\n\n5. 면책\n· 앱은 \"있는 그대로\" 제공됩니다. 법이 허용하는 범위에서 운영자는 간접적·부수적 손해에 대해 책임지지 않습니다.\n\n6. 변경 및 문의\n· 약관은 서비스 변경에 따라 업데이트될 수 있습니다. 문의: {mail}\n\n최종 수정일: 2026-11-27 (v{ver})";
+"use strict";
+const APP_VER="1.0";
+const KEY="rider_garage_pi_v1";
+
+/* ---------- basic tools ---------- */
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+function flag(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+const num=v=>parseInt(String(v==null?"":v).replace(/[^0-9]/g,""))||0;
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function uid(){return "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function today(){return iso(new Date());}
+function dOff(n){const d=new Date();d.setDate(d.getDate()+n);return iso(d);}
+function dayDiff(a,b){return Math.round((new Date(a+"T00:00:00")-new Date(b+"T00:00:00"))/86400000);}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
+
+/* ---------- language (English / 한국어) ---------- */
+function detectLang(){const l=(navigator.language||"en").toLowerCase();return l.indexOf("ko")===0?"ko":"en";}
+let LANG=(function(){const s=flag("rg_lang");return (s==="ko"||s==="en")?s:detectLang();})();
+const LOC=()=>LANG==="ko"?"ko-KR":"en-US";
+function t(k,v){
+  let s=STR[LANG]&&STR[LANG][k];if(s==null)s=STR.en[k];if(s==null)s=k;
+  if(v)s=s.replace(/\{(\w+)\}/g,(m,n)=>v[n]!=null?v[n]:m);
+  return s;
+}
+const fmt=n=>Number(n||0).toLocaleString(LOC());
+function applyI18n(root){
+  const r=root||document;
+  r.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+  r.querySelectorAll("[data-i18n-html]").forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml);});
+  r.querySelectorAll("[data-i18n-ph]").forEach(el=>{el.setAttribute("placeholder",t(el.dataset.i18nPh));});
+  r.querySelectorAll("[data-i18n-aria]").forEach(el=>{el.setAttribute("aria-label",t(el.dataset.i18nAria));el.setAttribute("title",t(el.dataset.i18nAria));});
+  document.documentElement.setAttribute("lang",LANG);
+}
+
+/* ---------- distance units (km / miles) — data is always stored in km and liters ---------- */
+const KM_PER_MI=1.609344,L_PER_GAL=3.785411784,MPG_PER_KMPL=2.352145833;
+function defaultUnit(){const l=(navigator.language||"").toLowerCase();return (l==="en-us"||l==="en-gb"||l==="my"||l.indexOf("-lr")>0)?"mi":"km";}
+let UNIT=(function(){const s=flag("rg_unit");return (s==="km"||s==="mi")?s:defaultUnit();})();
+const isMi=()=>UNIT==="mi";
+const uL=()=>isMi()?"mi":"km";                                  // distance label
+function dU(km){return Math.round(isMi()?(Number(km)||0)/KM_PER_MI:(Number(km)||0));} // km -> shown number
+function fD(km){return fmt(dU(km));}                             // formatted, no unit
+function fDU(km){return fD(km)+" "+uL();}                        // formatted with unit
+function inKm(v){const n=num(v);return isMi()?Math.round(n*KM_PER_MI):n;} // typed number -> km
+const vL=()=>isMi()?"gal":"L";
+function volShow(L){const v=isMi()?L/L_PER_GAL:L;return Math.round(v*100)/100;}
+function inLiters(v){const x=parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,""))||0;return isMi()?Math.round(x*L_PER_GAL*1000)/1000:Math.round(x*100)/100;}
+function ecoText(kmpl){return isMi()?(kmpl*MPG_PER_KMPL).toFixed(1)+" mpg":kmpl.toFixed(1)+" km/L";}
+
+/* ---------- currency (display only — amounts are not converted) ---------- */
+const CURRENCIES=["USD","KRW","EUR","GBP","JPY","CNY","HKD","TWD","SGD","INR","PHP","VND","IDR","MYR","THB","PKR","BDT","NGN","KES","GHS","ZAR","TRY","AED","SAR","BRL","MXN","CAD","AUD"];
+function defaultCur(){
+  const l=(navigator.language||"en-US");if(LANG==="ko"||/^ko/i.test(l))return "KRW";
+  const reg=(l.split("-")[1]||"").toUpperCase();
+  const m={US:"USD",GB:"GBP",JP:"JPY",CN:"CNY",HK:"HKD",TW:"TWD",SG:"SGD",IN:"INR",PH:"PHP",VN:"VND",ID:"IDR",MY:"MYR",TH:"THB",PK:"PKR",BD:"BDT",NG:"NGN",KE:"KES",GH:"GHS",ZA:"ZAR",TR:"TRY",AE:"AED",SA:"SAR",BR:"BRL",MX:"MXN",CA:"CAD",AU:"AUD",DE:"EUR",FR:"EUR",IT:"EUR",ES:"EUR",NL:"EUR",PT:"EUR",IE:"EUR",AT:"EUR",BE:"EUR",FI:"EUR",GR:"EUR"};
+  return m[reg]||"USD";
+}
+let CUR=(function(){const s=flag("rg_cur");return CURRENCIES.indexOf(s)>=0?s:defaultCur();})();
+function curDec(){try{return new Intl.NumberFormat("en",{style:"currency",currency:CUR}).resolvedOptions().maximumFractionDigits;}catch(e){return 0;}}
+function money(n){try{return new Intl.NumberFormat(LOC(),{style:"currency",currency:CUR,maximumFractionDigits:curDec()}).format(Number(n)||0);}catch(e){return fmt(n);}}
+function moneyShort(n){try{return new Intl.NumberFormat(LOC(),{style:"currency",currency:CUR,notation:"compact",maximumFractionDigits:1}).format(Number(n)||0);}catch(e){return money(n);}}
+function curSymbol(c){try{const p=new Intl.NumberFormat("en",{style:"currency",currency:c||CUR,currencyDisplay:"narrowSymbol"}).formatToParts(1).find(x=>x.type==="currency");return p?p.value:c;}catch(e){return c||CUR;}}
+function parseMoney(v){const x=parseFloat(String(v==null?"":v).replace(/[^0-9.]/g,""))||0,p=Math.pow(10,curDec());return Math.round(x*p)/p;}
+
+/* ---------- storage ---------- */
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}return null;}
+let saveWarned=false;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));return true;}
+  catch(e){if(!saveWarned){saveWarned=true;setTimeout(()=>toast(t("t_storage_full")),60);}return false;}
+}
+
+/* ---------- photo store (IndexedDB) ---------- */
+let idb=null;const photoCache=new Map();
+const isData=r=>typeof r==="string"&&r.indexOf("data:")===0;
+function idbOpen(){return new Promise(res=>{try{
+  const r=indexedDB.open("rider_garage_pi",1);
+  r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("photos"))r.result.createObjectStore("photos");};
+  r.onsuccess=()=>{idb=r.result;res(true);};r.onerror=()=>res(false);r.onblocked=()=>res(false);
+}catch(e){res(false);}});}
+function idbReq(mode,fn){return new Promise(res=>{if(!idb)return res(null);try{
+  const tx=idb.transaction("photos",mode),st=tx.objectStore("photos");const rq=fn(st);
+  tx.oncomplete=()=>res(rq&&rq.result!==undefined?rq.result:true);tx.onerror=()=>res(null);tx.onabort=()=>res(null);
+}catch(e){res(null);}});}
+const idbPut=(id,data)=>idbReq("readwrite",st=>st.put(data,id)).then(r=>r!==null);
+const idbGet=id=>idbReq("readonly",st=>st.get(id));
+const idbDel=id=>idbReq("readwrite",st=>st.delete(id));
+const idbClear=()=>idbReq("readwrite",st=>st.clear());
+function idbAll(){return new Promise(res=>{const out={};if(!idb)return res(out);try{
+  const tx=idb.transaction("photos","readonly"),rq=tx.objectStore("photos").openCursor();
+  rq.onsuccess=()=>{const c=rq.result;if(c){out[c.key]=c.value;c.continue();}};
+  tx.oncomplete=()=>res(out);tx.onerror=()=>res(out);
+}catch(e){res(out);}});}
+async function getPhoto(ref){
+  if(!ref)return null;if(isData(ref))return ref;
+  if(photoCache.has(ref))return photoCache.get(ref);
+  const d=await idbGet(ref);if(d&&typeof d==="string"){photoCache.set(ref,d);return d;}return null;
+}
+function imgTag(ref){return isData(ref)?`<img src="${ref}" alt="">`:`<img data-pid="${esc(ref)}" alt="">`;}
+function hydrate(root){(root||document).querySelectorAll("img[data-pid]").forEach(img=>{
+  if(img.getAttribute("src"))return;getPhoto(img.dataset.pid).then(src=>{if(src)img.src=src;});});}
+async function migratePhotos(){
+  if(!idb)return false;let changed=false;
+  for(const b of state.bikes)for(const l of b.logs){if(!l.photos)continue;
+    for(let i=0;i<l.photos.length;i++){const r=l.photos[i];
+      if(isData(r)){const id="p_"+uid();if(await idbPut(id,r)){photoCache.set(id,r);l.photos[i]=id;changed=true;}}}}
+  if(changed)save();return changed;
+}
+
+/* ---------- maintenance interval presets by bike type (general guide, km) ---------- */
+const CATEGORY_PRESETS={
+  scooter:[["p_oil","🛢️",3000,12],["p_gearoil","⚙️",10000],["p_belt","⛓️",10000],["p_tires","🛞",10000],["p_pads","🛑",15000],["p_airf","💨",10000]],
+  small:[["p_oil","🛢️",4000,12],["p_oilf","⭕",8000],["p_chain","⛓️",12000],["p_tires","🛞",10000],["p_pads","🛑",18000],["p_airf","💨",12000]],
+  mid:[["p_oil","🛢️",5000,12],["p_oilf","⭕",10000],["p_chain","⛓️",15000],["p_tires","🛞",12000],["p_pads","🛑",20000],["p_airf","💨",15000]],
+  big:[["p_oil","🛢️",6000,12],["p_oilf","⭕",12000],["p_chain","⛓️",18000],["p_tires","🛞",10000],["p_pads","🛑",22000],["p_airf","💨",18000]],
+  offroad:[["p_oil","🛢️",3000,12],["p_oilf","⭕",6000],["p_chain","⛓️",8000],["p_tires","🛞",6000],["p_pads","🛑",12000],["p_airf","💨",5000]],
+  electric:[["p_reduct","⚙️",20000],["p_tires","🛞",15000],["p_pads","🛑",20000],["p_bfluid","🧪",20000,24],["p_tirepress","💨",3000]]
+};
+const PRESET_KEYS=["p_oil","p_oilf","p_gearoil","p_belt","p_chain","p_tires","p_pads","p_airf","p_reduct","p_bfluid","p_tirepress"];
+function catLabel(k){return t("cat_"+(k||"mid"));}
+function consumablesFromCat(key){
+  const p=CATEGORY_PRESETS[key]||CATEGORY_PRESETS.mid;
+  return p.map(([k,emoji,cycle,months])=>({id:uid(),name:t(k),emoji,cycle,months:months||0,last:0,lastDate:""}));
+}
+
+/* ---------- cost categories ---------- */
+const EXP_ICONS={fuel:"⛽",maint:"🔧",ins:"🛡️",tax:"🧾",gear:"🪖",park:"🅿️",etc:"💬"};
+const expName=k=>t("x_"+(EXP_ICONS[k]?k:"etc"));
+const expIcon=k=>EXP_ICONS[k]||"💬";
+
+/* ---------- pre-ride checklist ---------- */
+const CK_RIDE=8,CK_TOUR=7;
+function defaultCheckItems(){
+  const out=[];
+  for(let i=0;i<CK_RIDE;i++)out.push({id:"r"+i,g:"ride",t:t("ck_r"+i)});
+  for(let i=0;i<CK_TOUR;i++)out.push({id:"t"+i,g:"tour",t:t("ck_t"+i)});
+  return out;
+}
+
+/* When the language changes, rename built-in labels (preset parts, default checklist) that the user hasn't edited */
+function relabelDefaults(from,to){
+  if(from===to)return;
+  const map={};
+  PRESET_KEYS.forEach(k=>{if(STR[from][k])map[STR[from][k]]=STR[to][k];});
+  state.bikes.forEach(b=>{
+    b.consumables.forEach(c=>{if(map[c.name])c.name=map[c.name];});
+    b.history.forEach(h=>{if(map[h.item])h.item=map[h.item];});
+  });
+  state.checkItems.forEach(i=>{const k="ck_"+i.id;if(STR[from][k]&&i.t===STR[from][k])i.t=STR[to][k];});
+}
+
+/* ---------- data model (several bikes) ---------- */
+function newBike(cat){
+  return {id:uid(),nick:"",mfr:"",model:"",year:"",plate:"",odo:0,category:cat||"mid",purchase:"",
+    consumables:consumablesFromCat(cat||"mid"),history:[],expenses:[],logs:[],checked:{},checkedDate:"",lastCheck:""};
+}
+function emptyState(){
+  const b=newBike("mid");
+  return {v:2,isExample:false,settings:{},activeBikeId:b.id,bikes:[b],checkItems:defaultCheckItems(),tourChecked:{}};
+}
+function sampleState(){
+  const b=newBike("mid"),ko=LANG==="ko";
+  const N=k=>t(k);
+  Object.assign(b,{nick:ko?"주황이":"Orange",mfr:"Honda",model:"CB650R",year:"2023",plate:ko?"12가 3456":"MOTO 650",odo:14200,purchase:"used",lastCheck:dOff(-3),
+    consumables:[
+      {id:"c1",name:N("p_oil"),emoji:"🛢️",cycle:5000,months:12,last:8800,lastDate:dOff(-190)},
+      {id:"c2",name:N("p_oilf"),emoji:"⭕",cycle:10000,months:0,last:9000,lastDate:dOff(-200)},
+      {id:"c3",name:N("p_chain"),emoji:"⛓️",cycle:15000,months:0,last:1200,lastDate:""},
+      {id:"c4",name:N("p_tires"),emoji:"🛞",cycle:12000,months:0,last:8500,lastDate:dOff(-250)},
+      {id:"c5",name:N("p_pads"),emoji:"🛑",cycle:20000,months:0,last:6000,lastDate:""},
+      {id:"c6",name:N("p_airf"),emoji:"💨",cycle:18000,months:0,last:2000,lastDate:""},
+      {id:"c7",name:N("p_bfluid"),emoji:"🧪",cycle:0,months:24,last:0,lastDate:dOff(-700)}],
+    logs:ko?[
+      {id:"l1",date:dOff(-3),title:"남한강 라이딩",place:"양평 두물머리",dist:190,memo:"아침 안개 걷히고 강변 따라 달렸다. 두물머리에서 커피 한 잔.\n노면 좋고 차량 적어서 쾌적했음.",photos:[]},
+      {id:"l2",date:dOff(-10),title:"미시령 옛길",place:"인제 → 속초",dist:220,memo:"코너 연습하기 좋은 코스. 정상 휴게소에서 쉬고 속초에서 회 한 접시.",photos:[]}]
+      :[
+      {id:"l1",date:dOff(-3),title:"Morning coast ride",place:"Coastal highway",dist:190,memo:"Fog lifted early and the road was empty.\nCoffee stop at the lookout, smooth tarmac all the way.",photos:[]},
+      {id:"l2",date:dOff(-10),title:"Mountain pass loop",place:"Old pass road",dist:220,memo:"Great corners for practice. Rested at the summit and grabbed lunch in town.",photos:[]}],
+    history:[
+      {id:"h1",date:dOff(-190),km:8800,item:N("p_oil"),emoji:"🛢️",cost:ko?65000:55,memo:ko?"순정 + 오일필터 동시 교체":"OEM oil, filter changed too"},
+      {id:"h2",date:dOff(-200),km:9000,item:N("p_oilf"),emoji:"⭕",cost:ko?12000:12,memo:""},
+      {id:"h3",date:dOff(-250),km:8500,item:N("p_tires"),emoji:"🛞",cost:ko?340000:280,memo:"Michelin Road 5"}],
+    expenses:[
+      {id:"e1",date:dOff(-2),cat:"fuel",amount:ko?18000:16,memo:ko?"고급유 가득":"Premium, full tank",liters:10.2,odo:14200},
+      {id:"e2",date:dOff(-5),cat:"park",amount:ko?3000:3,memo:ko?"두물머리 주차":"Lookout parking"},
+      {id:"e3",date:dOff(-9),cat:"fuel",amount:ko?21000:18,memo:"",liters:11.9,odo:14010},
+      {id:"e6",date:dOff(-16),cat:"fuel",amount:ko?19500:17,memo:"",liters:11.0,odo:13790},
+      {id:"e4",date:dOff(-12),cat:"gear",amount:ko?45000:40,memo:ko?"헬멧 실드 교체":"New helmet visor"},
+      {id:"e5",date:dOff(-344),cat:"ins",amount:ko?420000:360,memo:ko?"책임+종합":"Full coverage",insurer:ko?"다이렉트 보험":"Direct Insurance",expiry:dOff(21)}]
+  });
+  const s=emptyState();s.isExample=true;s.bikes=[b];s.activeBikeId=b.id;return s;
+}
+function migrate(s){
+  if(!s||typeof s!=="object")return null;
+  if(Array.isArray(s.bikes)&&s.bikes.length){
+    s.settings=s.settings||{};
+    s.bikes.forEach(b=>{["consumables","history","expenses","logs"].forEach(k=>{if(!Array.isArray(b[k]))b[k]=[];});
+      b.checked=b.checked||{};b.checkedDate=b.checkedDate||"";b.lastCheck=b.lastCheck||"";if(!b.id)b.id=uid();});
+    if(!s.bikes.find(b=>b.id===s.activeBikeId))s.activeBikeId=s.bikes[0].id;
+    if(!Array.isArray(s.checkItems)||!s.checkItems.length)s.checkItems=defaultCheckItems();
+    s.tourChecked=s.tourChecked||{};s.v=2;return s;
+  }
+  if(s.profile){ // backup from the very first Korean version (one bike)
+    const p=s.profile,b=newBike(p.category||"mid");
+    Object.assign(b,{nick:p.nick||"",mfr:p.mfr||"",model:p.model||"",year:p.year||"",plate:p.plate||"",odo:p.odo||0,purchase:p.purchase||""});
+    if(Array.isArray(s.consumables))b.consumables=s.consumables;
+    if(Array.isArray(s.history))b.history=s.history;
+    if(Array.isArray(s.logs))b.logs=s.logs;
+    const n=emptyState();n.isExample=!!s.isExample;n.bikes=[b];n.activeBikeId=b.id;return n;
+  }
+  return null;
+}
+let firstRun=false;
+let state=(function(){const s=migrate(load());if(s)return s;firstRun=true;return emptyState();})();
+if(!firstRun)save();
+function B(){return state.bikes.find(b=>b.id===state.activeBikeId)||state.bikes[0];}
+function bikeName(b){return b.model||b.mfr||b.nick||t("new_bike");}
+function yearText(y){return y?t("year_fmt",{y}):"";}
+
+/* ---------- theme ---------- */
+const themeBtn=$("#themeBtn");
+function applyTheme(th){if(th==="dark"||th==="light")document.documentElement.setAttribute("data-theme",th);else document.documentElement.removeAttribute("data-theme");}
+let userTheme=flag("rg_theme");
+if(userTheme){applyTheme(userTheme);const tc0=$('meta[name="theme-color"]');if(tc0&&userTheme==="dark")tc0.setAttribute("content","#13151a");}
+themeBtn.onclick=()=>{
+  const isDark=document.documentElement.getAttribute("data-theme")==="dark";
+  userTheme=isDark?"light":"dark";applyTheme(userTheme);flag("rg_theme",userTheme);
+  const tc=$('meta[name="theme-color"]');if(tc)tc.setAttribute("content",userTheme==="dark"?"#13151a":"#ec5a13");
+};
+
+/* ---------- calculations ---------- */
+function addMonths(dstr,m){const d=new Date(dstr+"T00:00:00"),day=d.getDate();d.setMonth(d.getMonth()+m);if(d.getDate()<day)d.setDate(0);return iso(d);}
+function status(c){ // whichever comes first: distance or time
+  const b=B(),cycle=Number(c.cycle)||0;
+  let kmFrac=Infinity,remain=0;
+  if(cycle>0){const used=Math.max(0,(b.odo||0)-(c.last||0));remain=cycle-used;kmFrac=remain/cycle;}
+  let tFrac=Infinity,days=0;
+  if(c.months>0&&c.lastDate){const due=addMonths(c.lastDate,Number(c.months)),total=Math.max(1,dayDiff(due,c.lastDate));days=dayDiff(due,today());tFrac=days/total;}
+  const frac=Math.min(kmFrac,tFrac),none=(frac===Infinity);
+  let cls="good",label=t("st_good");
+  if(none){label=t("st_none");}
+  else if(frac<=0){cls="crit";label=t("st_crit");}
+  else if(frac<=0.15){cls="warn";label=t("st_warn");}
+  let text;
+  if(none)text=t("txt_set_cycle");
+  else if(tFrac<kmFrac)text=days>0?(days>60?t("txt_months_left",{n:Math.round(days/30)}):t("txt_days_left",{n:days})):(days===0?t("txt_today"):t("txt_days_over",{n:-days}));
+  else text=remain>0?t("txt_dist_left",{d:fD(remain),u:uL()}):t("txt_dist_over",{d:fD(-remain),u:uL()});
+  return {cls,label,text,frac:none?9:frac,pct:none?0:Math.min(100,Math.max(0,(1-frac)*100))};
+}
+function cycleText(c){return [c.cycle>0?fDU(c.cycle):"",c.months>0?t("months_fmt",{n:c.months}):""].filter(Boolean).join(t("or_join"))||t("not_set");}
+function bumpOdo(b,km){if(km>(b.odo||0)){b.odo=km;return true;}return false;}
+function fuelStats(b){
+  const f=b.expenses.filter(e=>e.cat==="fuel"&&e.odo>0&&e.liters>0).sort((x,y)=>x.odo-y.odo);
+  const per={};let dist=0,lit=0;
+  for(let i=1;i<f.length;i++){const d=f[i].odo-f[i-1].odo;if(d<=0)continue;const eco=d/f[i].liters;
+    if(eco>=3&&eco<=80){per[f[i].id]=eco;dist+=d;lit+=f[i].liters;}}
+  return {per,avg:lit>0?dist/lit:0,count:Object.keys(per).length};
+}
+function allCosts(b){
+  const a=b.expenses.map(e=>Object.assign({},e));
+  b.history.forEach(h=>{if(h.cost>0)a.push({id:"h:"+h.id,date:h.date,cat:"maint",amount:h.cost,memo:h.item+(h.memo?" · "+h.memo:""),fromHist:h.id});});
+  return a;
+}
+function sumOf(list){return list.reduce((s,x)=>s+(Number(x.amount)||0),0);}
+function insInfo(b){
+  const withExp=b.expenses.filter(e=>e.cat==="ins"&&e.expiry).sort((a,c)=>a.expiry<c.expiry?1:-1);
+  if(!withExp.length)return null;const e=withExp[0];
+  return {expiry:e.expiry,insurer:e.insurer||"",days:dayDiff(e.expiry,today()),id:e.id};
+}
+function dLabel(days){return days<0?t("txt_days_over",{n:-days}):(days===0?t("d_today"):"D-"+days);}
+function todoItems(b){
+  const out=[];
+  b.consumables.forEach(c=>{const s=status(c);if(s.cls!=="good")out.push({cls:s.cls,emoji:c.emoji||"🔧",title:c.name,label:s.label,sub:s.text,sort:s.frac,go:"parts"});});
+  const ins=insInfo(b);
+  if(ins&&ins.days<=30)out.push({cls:ins.days<0?"crit":"warn",emoji:"🛡️",title:t("ins_expiry"),label:dLabel(ins.days),
+    sub:ins.expiry+(ins.insurer?" · "+ins.insurer:""),sort:-1e9+ins.days,go:"cost"});
+  const rank={crit:0,warn:1};
+  return out.sort((a,c)=>(rank[a.cls]-rank[c.cls])||(a.sort-c.sort));
+}
+
+/* ---------- 1. dashboard ---------- */
+function renderDash(){
+  const b=B(),hasBike=!!(b.model||b.mfr);
+  let html="";
+  if(hasBike){
+    html+=`<div class="card bike-hero">
+      <div class="band">
+        <button class="switch" id="garageBtn">${esc(t("my_garage"))}${state.bikes.length>1?" "+esc(t("bikes_n",{n:state.bikes.length})):""} ▾</button>
+        <div class="mfr">${esc(b.mfr||t("f_mfr"))} ${b.year?"· "+esc(yearText(b.year)):""}</div>
+        <div class="model">${esc(b.model||t("bike"))}</div>
+        <div class="meta">${b.nick?`<span class="chip">${esc(b.nick)}</span>`:""}${b.plate?`<span class="chip">${esc(b.plate)}</span>`:""}</div>
+        <div class="moto">🏍️</div>
+      </div>
+      <div class="odo"><div><div class="label">${esc(t("odo_total"))}</div><div class="val num">${fD(b.odo)}<small>${uL()}</small></div></div>
+        <button class="btn primary" id="heroOdoBtn">${esc(t("odo_update"))}</button></div>
+    </div>`;
+  }else{
+    html+=`<div class="card cta-card"><div class="e-emoji">🏍️</div>
+      <h3>${esc(t("cta_title"))}</h3>
+      <p>${esc(t("cta_desc"))}</p>
+      <button class="btn primary block" id="goRegister">${esc(t("cta_btn"))}</button></div>`;
+  }
+  if(hasBike){
+    const todos=todoItems(b);
+    html+=`<div class="row-head"><h2>${esc(t("todo_title"))}</h2><button class="btn ghost tiny" id="goParts">${esc(t("all_parts"))} ›</button></div>
+      <div class="card" style="padding:5px 14px">`;
+    if(todos.length){
+      html+=todos.slice(0,3).map(x=>`<div class="todo-row" data-go="${x.go}">
+        <span class="t-emoji">${x.emoji}</span>
+        <div class="t-main"><div class="t-title">${esc(x.title)}</div><div class="t-sub">${esc(x.sub)}</div></div>
+        <span class="pill ${x.cls}">${esc(x.label)}</span></div>`).join("");
+      if(todos.length>3)html+=`<div class="todo-more">${esc(t("todo_more",{n:todos.length-3}))}</div>`;
+    }else{
+      const next=[...b.consumables].sort((x,y)=>status(x).frac-status(y).frac)[0];
+      html+=`<div class="todo-row" data-go="parts"><span class="t-emoji">✅</span>
+        <div class="t-main"><div class="t-title">${esc(t("all_good"))}</div>
+          <div class="t-sub">${next?esc(t("next_change",{n:next.name,s:status(next).text})):esc(t("add_parts_hint"))}</div></div>
+        <span class="pill good">${esc(t("st_good"))}</span></div>`;
+    }
+    html+=`</div>
+      <div class="quick">
+        <button data-q="check"><span class="q-i">🧰</span>${esc(t("q_check"))}</button>
+        <button data-q="cost"><span class="q-i">💸</span>${esc(t("q_cost"))}</button>
+        <button data-q="hist"><span class="q-i">🔧</span>${esc(t("q_hist"))}</button>
+        <button data-q="log"><span class="q-i">📸</span>${esc(t("q_log"))}</button>
+      </div>`;
+    const m=today().slice(0,7),costs=allCosts(b).filter(x=>(x.date||"").indexOf(m)===0);
+    const rides=b.logs.filter(l=>(l.date||"").indexOf(m)===0).length;
+    let chk=t("chk_never"),chkSmall="";
+    if(b.lastCheck){const d=dayDiff(today(),b.lastCheck);if(d<=0)chk=t("chk_today");else{chk=String(d);chkSmall=t("chk_days_ago");}}
+    html+=`<div class="row-head"><h2>${esc(t("this_month"))}</h2><span class="hint">${m.replace("-",".")}</span></div>
+      <div class="tiles">
+        <div class="tile" data-t="cost"><div class="tl-k">${esc(t("tile_spent"))}</div><div class="tl-v num">${esc(moneyShort(sumOf(costs)))}</div></div>
+        <div class="tile" data-t="log"><div class="tl-k">${esc(t("tile_rides"))}</div><div class="tl-v num">${rides}<small>${esc(t("times_unit"))}</small></div></div>
+        <div class="tile" data-t="check"><div class="tl-k">${esc(t("q_check"))}</div><div class="tl-v">${esc(chk)}<small>${esc(chkSmall)}</small></div></div>
+      </div>`;
+    const last=[...b.logs].sort((x,y)=>x.date<y.date?1:-1)[0];
+    html+=`<div class="row-head"><h2>${esc(t("recent_ride"))}</h2><button class="btn ghost tiny" id="goLogs">${esc(t("all_logs"))} ›</button></div>`;
+    html+=last?`<div class="card recent" id="recentRide">
+        <div class="r-thumb">${(last.photos&&last.photos.length)?imgTag(last.photos[0]):"🏞️"}</div>
+        <div style="min-width:0"><div class="r-date num">${esc(last.date)}${last.dist?" · "+esc(t("ridden_fmt",{d:fD(last.dist),u:uL()})):""}</div>
+          <div class="r-title">${esc(last.title||t("untitled"))}</div>
+          ${last.place?`<div class="r-place">📍 ${esc(last.place)}</div>`:""}</div></div>`
+      :`<div class="card empty" style="padding:22px"><p style="margin:0">${esc(t("no_logs_dash"))}</p></div>`;
+  }
+  const el=$("#dashBody");el.innerHTML=html;hydrate(el);
+  if(hasBike){
+    $("#heroOdoBtn").onclick=openOdo;$("#garageBtn").onclick=openGarage;
+    $("#goParts").onclick=()=>goMaint("parts");$("#goLogs").onclick=()=>switchTab("log");
+    el.querySelectorAll(".todo-row").forEach(r=>r.onclick=()=>goMaint(r.dataset.go));
+    el.querySelectorAll(".quick button").forEach(q=>q.onclick=()=>{const k=q.dataset.q;
+      if(k==="check")openCheck("ride");else if(k==="cost")openExpense(null);else if(k==="hist")openHist(null);else openLogEdit(null);});
+    el.querySelectorAll(".tile").forEach(x=>x.onclick=()=>{const k=x.dataset.t;
+      if(k==="cost")goMaint("cost");else if(k==="log")switchTab("log");else openCheck("ride");});
+    const rr=$("#recentRide");if(rr)rr.onclick=()=>switchTab("log");
+  }else $("#goRegister").onclick=()=>switchTab("set");
+  $("#sampleBanner").hidden=!state.isExample;
+}
+
+/* ---------- 3. maintenance book (parts · costs · service history) ---------- */
+let maintTab="parts",costPeriod="month";
+function goMaint(tab){maintTab=tab;switchTab("maint");renderMaint();}
+$$("#maintSeg button").forEach(x=>x.onclick=()=>{maintTab=x.dataset.m;renderMaint();window.scrollTo(0,0);});
+function gaugeHTML(c){
+  const s=status(c);
+  const lastTxt=c.cycle>0?" · "+t("last_at",{v:fDU(c.last)}):(c.lastDate?" · "+t("last_at",{v:c.lastDate}):"");
+  return `<div class="card gauge" data-id="${c.id}">
+    <div class="g-top"><span class="g-emoji">${c.emoji||"🔧"}</span>
+      <div style="min-width:0"><div class="g-name">${esc(c.name)}</div><div class="g-cycle">${esc(t("every",{v:cycleText(c)})+lastTxt)}</div></div>
+      <div class="g-status"><span class="pill ${s.cls}">${esc(s.label)}</span>
+        <div class="g-remain st-${s.cls}">${esc(s.text)}</div></div></div>
+    <div class="bar"><span class="fill-${s.cls}" style="width:${s.pct}%"></span></div>
+    <div class="g-actions"><button class="btn ${s.cls==='good'?'ghost':'primary'} tiny" data-act="done">${esc(t("mark_replaced"))}</button></div>
+  </div>`;
+}
+function renderMaint(){
+  $$("#maintSeg button").forEach(x=>x.classList.toggle("on",x.dataset.m===maintTab));
+  const b=B(),el=$("#maintBody");
+  if(maintTab==="parts"){
+    const sorted=[...b.consumables].sort((x,y)=>status(x).frac-status(y).frac);
+    el.innerHTML=`<div class="card"><div class="odo" style="padding:2px">
+        <div><div class="label">${esc(bikeName(b))} · ${esc(t("odo_total"))}</div><div class="val num">${fD(b.odo)}<small>${uL()}</small></div></div>
+        <button class="btn primary" id="maintOdoBtn">${esc(t("odo_update"))}</button></div></div>
+      <div class="row-head"><h2>${esc(t("parts_life"))}</h2><span class="hint">${esc(t("parts_hint",{n:b.consumables.length}))}</span></div>
+      <div id="maintGaugeList">${sorted.map(gaugeHTML).join("")||`<div class="card empty"><div class="e-emoji">🔧</div><p>${esc(t("add_parts_hint"))}</p></div>`}</div>
+      <button class="btn ghost block" id="addConsumableBtn" style="margin-top:12px">＋ ${esc(t("add_part"))}</button>`;
+    $("#maintOdoBtn").onclick=openOdo;$("#addConsumableBtn").onclick=()=>openConsumable(null);
+    el.querySelectorAll(".gauge").forEach(g=>{const id=g.dataset.id;
+      g.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=e=>{e.stopPropagation();
+        const c=b.consumables.find(x=>x.id===id);openHist(null,c?c.name:"");});
+      g.onclick=()=>openConsumable(id);});
+  }else if(maintTab==="cost"){
+    const pre=costPeriod==="month"?today().slice(0,7):costPeriod==="year"?today().slice(0,4):"";
+    const list=allCosts(b).filter(x=>(x.date||"").indexOf(pre)===0).sort((x,y)=>x.date<y.date?1:-1);
+    const total=sumOf(list),byCat={};list.forEach(x=>{byCat[x.cat]=(byCat[x.cat]||0)+(Number(x.amount)||0);});
+    const cats=Object.keys(byCat).sort((x,y)=>byCat[y]-byCat[x]),max=cats.length?byCat[cats[0]]:0;
+    const ins=insInfo(b),fs=fuelStats(b),pl=t({month:"spent_month",year:"spent_year",all:"spent_all"}[costPeriod]);
+    el.innerHTML=`<div class="seg" id="periodSeg" style="margin-bottom:14px">
+        <button data-p="month" class="${costPeriod==="month"?"on":""}">${esc(t("this_month"))}</button>
+        <button data-p="year" class="${costPeriod==="year"?"on":""}">${esc(t("this_year"))}</button>
+        <button data-p="all" class="${costPeriod==="all"?"on":""}">${esc(t("all_time"))}</button></div>
+      <div class="card total-card"><div class="tc-k">${esc(pl)} · ${esc(bikeName(b))}</div>
+        <div class="tc-v num">${esc(money(total))}</div>
+        ${cats.length?`<div class="catbars">${cats.map(k=>`<div class="catbar" title="${esc(expName(k))} ${esc(money(byCat[k]))}">
+          <span class="cb-name">${expIcon(k)} ${esc(expName(k))}</span>
+          <span class="cb-track"><span class="cb-fill" style="width:${Math.max(2,byCat[k]/max*100)}%;display:block"></span></span>
+          <span class="cb-val num">${esc(money(byCat[k]))}</span></div>`).join("")}</div>`:""}
+        ${fs.count?`<div class="ins-row"><span style="font-size:18px">⛽</span><div class="i-main"><b>${esc(t("avg_eco"))} <span class="num">${esc(ecoText(fs.avg))}</span></b>
+          <div class="i-sub">${esc(t("eco_basis",{n:fs.count+1}))}</div></div></div>`:""}
+        ${ins?`<div class="ins-row"><span style="font-size:18px">🛡️</span><div class="i-main"><b>${esc(t("ins_expiry"))} ${esc(ins.expiry)}</b>
+          <div class="i-sub">${ins.insurer?esc(ins.insurer):esc(t("no_insurer"))}</div></div>
+          <span class="pill ${ins.days<0?"crit":ins.days<=30?"warn":"good"}">${esc(dLabel(ins.days))}</span></div>`:""}
+      </div>
+      <button class="btn primary block" id="addExpBtn" style="margin:14px 0 4px;padding:13px">＋ ${esc(t("add_cost"))}</button>
+      <div class="row-head"><h2>${esc(t("entries"))}</h2><span class="hint">${esc(t("entries_hint",{n:list.length}))}</span></div>
+      <div class="card" id="expCard">${list.length?list.map(x=>`<div class="hist-item" data-id="${esc(x.id)}">
+          <span class="h-icon">${expIcon(x.cat)}</span>
+          <div class="h-main"><div class="h-name">${esc(expName(x.cat))}${x.insurer?" · "+esc(x.insurer):""}</div>
+            <div class="h-sub">${esc(x.date)}${x.liters?" · "+volShow(x.liters)+" "+vL():""}${fs.per[x.id]?" · "+esc(ecoText(fs.per[x.id])):""}${x.memo?" · "+esc(x.memo):""}${x.expiry?" · "+esc(t("expires",{d:x.expiry})):""}</div></div>
+          <div class="h-amt num">${esc(money(x.amount))}</div></div>`).join("")
+        :`<div class="empty" style="padding:24px"><div class="e-emoji">💸</div><p>${t("no_costs_html")}</p></div>`}</div>`;
+    el.querySelectorAll("#periodSeg button").forEach(x=>x.onclick=()=>{costPeriod=x.dataset.p;renderMaint();});
+    $("#addExpBtn").onclick=()=>openExpense(null);
+    el.querySelectorAll("#expCard .hist-item").forEach(r=>r.onclick=()=>{const id=r.dataset.id;
+      if(id.indexOf("h:")===0)openHist(id.slice(2));else openExpense(id);});
+  }else{
+    const h=[...b.history].sort((x,y)=>(x.date<y.date?1:(x.date>y.date?-1:(y.km||0)-(x.km||0))));
+    el.innerHTML=`<div class="btn-row"><button class="btn primary" id="addHistBtn">＋ ${esc(t("add_hist"))}</button>
+        <button class="btn ghost" id="reportBtn">📄 ${esc(t("report"))}</button></div>
+      <div class="card" id="histCard">${h.length?h.map(x=>`<div class="hist-item" data-id="${esc(x.id)}"><span class="h-icon">${x.emoji||"🔧"}</span>
+        <div class="h-main"><div class="h-name">${esc(x.item)}</div>
+          <div class="h-sub">${esc(x.date)}${x.cost?" · "+esc(money(x.cost)):""}${x.memo?" · "+esc(x.memo):""}</div></div>
+        <div class="h-km num">${fD(x.km)}<small>${uL()}</small></div></div>`).join("")
+        :`<div class="empty" style="padding:24px"><div class="e-emoji">📋</div><p>${t("no_hist_html")}</p></div>`}</div>
+      <div class="note" style="margin:10px 2px">${esc(t("hist_note"))}</div>`;
+    $("#addHistBtn").onclick=()=>openHist(null);$("#reportBtn").onclick=openReport;
+    el.querySelectorAll("#histCard .hist-item").forEach(r=>r.onclick=()=>openHist(r.dataset.id));
+  }
+}
+
+
+/* ---------- 2. ride journal ---------- */
+function logHTML(l){
+  const photos=(l.photos||[]),n=photos.length;
+  let ph="";
+  if(n){const show=photos.slice(0,3);
+    ph=`<div class="l-photos n${show.length}">${show.map((r,i)=>`<div class="ph" data-i="${i}">${imgTag(r)}
+      ${(i===2&&n>3)?`<div class="more">+${n-3}</div>`:""}${(i===0&&n>1)?`<span class="cnt">📷 ${n}</span>`:""}</div>`).join("")}</div>`;}
+  return `<div class="card log" data-id="${l.id}">${ph}<div class="l-body">
+    <div class="l-date num">${esc(l.date)}${l.dist?" · "+esc(t("ridden_fmt",{d:fD(l.dist),u:uL()})):(l.km?" · "+esc(t("odo_at",{v:fDU(l.km)})):"")}</div>
+    <div class="l-title">${esc(l.title||t("untitled"))}</div>
+    ${l.place?`<div class="l-place">📍 ${esc(l.place)}</div>`:""}
+    ${l.memo?`<div class="l-memo">${esc(l.memo)}</div>`:""}
+    <div class="l-actions" style="justify-content:flex-end"><button class="btn ghost tiny" data-act="share" style="flex:none">📤 ${esc(t("share"))}</button></div></div></div>`;
+}
+function renderLogs(){
+  const b=B(),list=[...b.logs].sort((x,y)=>(x.date<y.date?1:-1)),el=$("#logList");
+  const sumFor=pre=>{const x=list.filter(l=>(l.date||"").indexOf(pre)===0);return {n:x.length,d:x.reduce((s,l)=>s+(Number(l.dist)||0),0)};};
+  const mo=sumFor(today().slice(0,7)),yr=sumFor(today().slice(0,4));
+  const part=(lab,o)=>`<span>${esc(lab)} <b class="num">${o.n}</b>${esc(t("rides_unit"))}${o.d?` · <b class="num">${fD(o.d)}</b>${uL()}`:""}</span>`;
+  const sumLine=`<div class="log-sum">${part(t("this_month"),mo)}${part(t("this_year"),yr)}</div>`;
+  el.innerHTML=list.length?sumLine+list.map(logHTML).join(""):
+    `<div class="card empty"><div class="e-emoji">📸</div><p>${t("no_logs_html")}</p></div>`;
+  hydrate(el);
+  el.querySelectorAll(".log").forEach(card=>{
+    const id=card.dataset.id,l=b.logs.find(x=>x.id===id);
+    card.querySelectorAll(".ph").forEach(p=>p.onclick=e=>{e.stopPropagation();openViewer(l.photos||[],+p.dataset.i);});
+    card.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=e=>{e.stopPropagation();shareLog(l);});
+    card.onclick=()=>openLogEdit(id);
+  });
+}
+function composeShare(l){
+  const b=B(),bike=[b.mfr,b.model].filter(Boolean).join(" ")||t("my_bike");
+  let s=`[${l.title||t("ride_log")}]\n📅 ${l.date}`+(l.place?`   📍 ${l.place}`:"")+`\n`;
+  s+=`🏍️ ${bike}`+(l.dist?` · ${t("ridden_fmt",{d:fD(l.dist),u:uL()})}`:"")+`\n`;
+  if(l.memo)s+=`\n`+l.memo+"\n";
+  return s.trim()+"\n\n— "+t("app_name");
+}
+
+/* photo viewer */
+let vRefs=[],vIdx=0;
+function vShow(){getPhoto(vRefs[vIdx]).then(src=>{$("#vImg").src=src||"";});
+  $("#vCount").textContent=(vIdx+1)+" / "+vRefs.length;
+  const multi=vRefs.length>1;$("#vPrev").hidden=!multi;$("#vNext").hidden=!multi;}
+function openViewer(refs,i){if(!refs||!refs.length)return;vRefs=refs;vIdx=Math.min(Math.max(0,i||0),refs.length-1);$("#viewer").hidden=false;vShow();}
+function vMove(d){if(vRefs.length<2)return;vIdx=(vIdx+d+vRefs.length)%vRefs.length;vShow();}
+$("#vClose").onclick=()=>{$("#viewer").hidden=true;};
+$("#vPrev").onclick=e=>{e.stopPropagation();vMove(-1);};
+$("#vNext").onclick=e=>{e.stopPropagation();vMove(1);};
+$("#viewer").addEventListener("click",e=>{if(e.target.id==="viewer")$("#viewer").hidden=true;});
+(function(){let sx=null;const v=$("#viewer");
+  v.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;},{passive:true});
+  v.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>45)vMove(dx<0?1:-1);},{passive:true});
+})();
+
+/* ---------- bottom sheet ---------- */
+const sheetWrap=$("#sheetWrap"),sheetEl=$("#sheet");
+$("#sheetBackdrop").onclick=closeSheet;
+function openSheet(html){sheetEl.innerHTML=`<div class="grip"></div>`+html;sheetWrap.classList.add("open");sheetEl.scrollTop=0;}
+function closeSheet(){sheetWrap.classList.remove("open");}
+const BTN_CANCEL=()=>esc(t("cancel")),BTN_SAVE=()=>esc(t("save"));
+
+function openOdo(){
+  const b=B();
+  openSheet(`<h3>${esc(t("odo_update"))}</h3>
+    <div class="field"><label for="odoInput">${esc(bikeName(b))} · ${esc(t("odo_now",{u:uL()}))}</label><input id="odoInput" inputmode="numeric" value="${dU(b.odo)}"></div>
+    <div class="note">${esc(t("odo_note"))}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="odoCancel">${BTN_CANCEL()}</button><button class="btn primary" id="odoSave">${BTN_SAVE()}</button></div>`);
+  $("#odoInput").focus();$("#odoCancel").onclick=closeSheet;
+  $("#odoSave").onclick=()=>{b.odo=inKm($("#odoInput").value);save();closeSheet();fillSettings();renderAll();toast(t("t_odo_done"));};
+}
+function openConsumable(id){
+  const b=B(),c=id?b.consumables.find(x=>x.id===id):null,isNew=!c;
+  openSheet(`<h3>${esc(t(isNew?"part_add":"part_edit"))}</h3>
+    <div class="two"><div class="field" style="flex:0 0 74px"><label for="cEmoji">${esc(t("icon"))}</label><input id="cEmoji" value="${c?esc(c.emoji):"🔧"}" maxlength="2"></div>
+      <div class="field"><label for="cName">${esc(t("name"))}</label><input id="cName" value="${c?esc(c.name):""}" placeholder="${esc(t("ph_part"))}"></div></div>
+    <div class="two"><div class="field"><label for="cCycle">${esc(t("cycle_dist",{u:uL()}))}</label><input id="cCycle" inputmode="numeric" value="${c?(c.cycle?dU(c.cycle):""):dU(5000)}" placeholder="${esc(t("ph_cycle"))}"></div>
+      <div class="field"><label for="cMonths">${esc(t("cycle_months"))}</label><input id="cMonths" inputmode="numeric" value="${c&&c.months?c.months:""}" placeholder="12"></div></div>
+    <div class="two"><div class="field"><label for="cLast">${esc(t("last_dist",{u:uL()}))}</label><input id="cLast" inputmode="numeric" value="${c?dU(c.last):dU(b.odo)}"></div>
+      <div class="field"><label for="cLastDate">${esc(t("last_date"))}</label><input id="cLastDate" type="date" value="${c?esc(c.lastDate||""):today()}"></div></div>
+    <div class="note" style="margin:-4px 0 12px">${t("part_note_html")}</div>
+    <div class="sheet-actions">${!isNew?`<button class="btn ghost" id="cDelete" style="flex:0 0 44px;color:var(--crit)" aria-label="${esc(t("delete"))}">🗑</button>`:""}
+      <button class="btn ghost" id="cCancel">${BTN_CANCEL()}</button><button class="btn primary" id="cSave">${BTN_SAVE()}</button></div>`);
+  $("#cCancel").onclick=closeSheet;
+  $("#cSave").onclick=()=>{
+    const name=$("#cName").value.trim();if(!name){toast(t("t_need_name"));return;}
+    const cycle=inKm($("#cCycle").value),months=num($("#cMonths").value),lastDate=$("#cLastDate").value||"";
+    if(!cycle&&!months){toast(t("t_need_cycle"));return;}
+    if(months&&!lastDate){toast(t("t_need_date"));return;}
+    const obj={emoji:$("#cEmoji").value.trim()||"🔧",name,cycle,months,last:inKm($("#cLast").value),lastDate};
+    if(isNew){obj.id=uid();b.consumables.push(obj);}else Object.assign(c,obj);
+    save();closeSheet();renderAll();toast(t("t_saved"));
+  };
+  if(!isNew)$("#cDelete").onclick=()=>{b.consumables=b.consumables.filter(x=>x.id!==id);save();closeSheet();renderAll();toast(t("t_deleted"));};
+}
+
+/* service record add / edit */
+function openHist(id,presetItem){
+  const b=B(),h=id?b.history.find(x=>x.id===id):null,isNew=!h;
+  if(id&&!h)return;
+  openSheet(`<h3>${esc(t(isNew?(presetItem?"hist_replaced":"add_hist"):"hist_edit"))}</h3>
+    <div class="two"><div class="field"><label for="hDate">${esc(t("date"))}</label><input id="hDate" type="date" value="${h?esc(h.date):today()}"></div>
+      <div class="field"><label for="hKm">${esc(t("odo_label",{u:uL()}))}</label><input id="hKm" inputmode="numeric" value="${h?(h.km?dU(h.km):""):(b.odo?dU(b.odo):"")}"></div></div>
+    <div class="field"><label for="hItem">${esc(t("item"))}</label><input id="hItem" list="hItems" value="${h?esc(h.item):esc(presetItem||"")}" placeholder="${esc(t("ph_part"))}">
+      <datalist id="hItems">${b.consumables.map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist></div>
+    <div class="field"><label for="hCost">${esc(t("cost_opt",{c:curSymbol()}))}</label><input id="hCost" inputmode="decimal" value="${h&&h.cost?h.cost:""}" placeholder="0"></div>
+    <div class="field"><label for="hMemo">${esc(t("memo_opt"))}</label><input id="hMemo" value="${h?esc(h.memo||""):""}" placeholder="${esc(t("ph_hmemo"))}"></div>
+    <div class="note">${esc(t("hist_sheet_note"))}</div>
+    <div class="sheet-actions">${!isNew?`<button class="btn ghost" id="hDelete" style="flex:0 0 44px;color:var(--crit)" aria-label="${esc(t("delete"))}">🗑</button>`:""}
+      <button class="btn ghost" id="hCancel">${BTN_CANCEL()}</button><button class="btn primary" id="hSave">${BTN_SAVE()}</button></div>`);
+  $("#hCancel").onclick=closeSheet;
+  $("#hSave").onclick=()=>{
+    const item=$("#hItem").value.trim();if(!item){toast(t("t_need_item"));return;}
+    const km=inKm($("#hKm").value),match=b.consumables.find(c=>c.name===item);
+    const obj={date:$("#hDate").value||today(),km,item,emoji:match?match.emoji:(h?h.emoji:"🔧"),cost:parseMoney($("#hCost").value),memo:$("#hMemo").value.trim()};
+    let bumped=false;
+    if(isNew){obj.id=uid();b.history.unshift(obj);
+      if(match&&km>=(match.last||0)){match.last=km;match.lastDate=obj.date;}
+      bumped=bumpOdo(b,km);}
+    else Object.assign(h,obj);
+    save();closeSheet();fillSettings();renderAll();
+    toast(isNew?(bumped?t("t_odo_synced",{v:fDU(km)}):t("t_hist_added")):t("t_updated"));
+  };
+  if(!isNew)$("#hDelete").onclick=()=>{b.history=b.history.filter(x=>x.id!==id);save();closeSheet();renderAll();toast(t("t_deleted"));};
+}
+
+/* cost add / edit */
+function openExpense(id){
+  const b=B(),x=id?b.expenses.find(e=>e.id===id):null,isNew=!x;
+  if(id&&!x)return;
+  let cat=x?x.cat:"fuel";
+  openSheet(`<h3>${esc(t(isNew?"add_cost":"cost_edit"))}</h3>
+    <div class="field"><label>${esc(t("category"))}</label><div class="chips" id="xCats">${Object.keys(EXP_ICONS).map(k=>
+      `<button type="button" data-c="${k}" class="${k===cat?"on":""}">${expIcon(k)} ${esc(expName(k))}</button>`).join("")}</div></div>
+    <div class="two"><div class="field"><label for="xAmt">${esc(t("amount",{c:curSymbol()}))}</label><input id="xAmt" inputmode="decimal" value="${x?x.amount:""}" placeholder="0"></div>
+      <div class="field"><label for="xDate">${esc(t("date"))}</label><input id="xDate" type="date" value="${x?esc(x.date):today()}"></div></div>
+    <div id="xFuel" ${cat==="fuel"?"":"hidden"}>
+      <div class="two"><div class="field"><label for="xLiters">${esc(t("fuel_vol",{v:vL()}))}</label><input id="xLiters" inputmode="decimal" value="${x&&x.liters?volShow(x.liters):""}" placeholder="${isMi()?"2.8":"10.5"}"></div>
+        <div class="field"><label for="xOdo">${esc(t("fuel_odo",{u:uL()}))}</label><input id="xOdo" inputmode="numeric" value="${x&&x.odo?dU(x.odo):""}" placeholder="${esc(t("now_fmt",{v:fD(b.odo)}))}"></div></div>
+      <div class="note" style="margin:-6px 0 12px">${t("fuel_note_html")}</div>
+    </div>
+    <div id="xIns" ${cat==="ins"?"":"hidden"}>
+      <div class="two"><div class="field"><label for="xInsurer">${esc(t("insurer_opt"))}</label><input id="xInsurer" value="${x?esc(x.insurer||""):""}" placeholder="${esc(t("ph_insurer"))}"></div>
+        <div class="field"><label for="xExpiry">${esc(t("expiry_opt"))}</label><input id="xExpiry" type="date" value="${x&&x.expiry?esc(x.expiry):""}"></div></div>
+      <div class="note" style="margin:-6px 0 12px">${esc(t("ins_note"))}</div>
+    </div>
+    <div class="field"><label for="xMemo">${esc(t("memo_opt"))}</label><input id="xMemo" value="${x?esc(x.memo||""):""}" placeholder="${esc(t("ph_xmemo"))}"></div>
+    <div class="sheet-actions">${!isNew?`<button class="btn ghost" id="xDelete" style="flex:0 0 44px;color:var(--crit)" aria-label="${esc(t("delete"))}">🗑</button>`:""}
+      <button class="btn ghost" id="xCancel">${BTN_CANCEL()}</button><button class="btn primary" id="xSave">${BTN_SAVE()}</button></div>`);
+  $$("#xCats button").forEach(c=>c.onclick=()=>{cat=c.dataset.c;$$("#xCats button").forEach(y=>y.classList.toggle("on",y===c));$("#xIns").hidden=(cat!=="ins");$("#xFuel").hidden=(cat!=="fuel");});
+  $("#xCancel").onclick=closeSheet;
+  $("#xSave").onclick=()=>{
+    const amount=parseMoney($("#xAmt").value);if(!amount){toast(t("t_need_amount"));return;}
+    const obj={date:$("#xDate").value||today(),cat,amount,memo:$("#xMemo").value.trim()};
+    if(cat==="ins"){obj.insurer=$("#xInsurer").value.trim();obj.expiry=$("#xExpiry").value||"";}
+    let bumped=false;
+    if(cat==="fuel"){const L=inLiters($("#xLiters").value),od=inKm($("#xOdo").value);
+      if(L>0)obj.liters=L;if(od>0){obj.odo=od;bumped=bumpOdo(b,od);}}
+    if(isNew){obj.id=uid();b.expenses.unshift(obj);}
+    else{delete x.insurer;delete x.expiry;delete x.liters;delete x.odo;Object.assign(x,obj);}
+    save();closeSheet();fillSettings();renderAll();
+    toast(bumped?t("t_odo_synced",{v:fDU(obj.odo)}):(isNew?t("t_cost_added"):t("t_updated")));
+  };
+  if(!isNew)$("#xDelete").onclick=()=>{b.expenses=b.expenses.filter(e=>e.id!==id);save();closeSheet();renderAll();toast(t("t_deleted"));};
+}
+
+/* service history report */
+function buildReport(b){
+  const name=[b.mfr,b.model].filter(Boolean).join(" ")||t("my_bike");
+  const hist=[...b.history].sort((x,y)=>(x.date<y.date?1:-1));
+  const total=hist.reduce((s,h)=>s+(Number(h.cost)||0),0);
+  const info=[yearText(b.year),b.plate||"",t("odo_short",{v:fDU(b.odo)})].filter(Boolean).join(" · ");
+  const head=t("rp_records",{n:hist.length,s:money(total)});
+  let text=`[${t("report")}] ${name}\n${info}\n${t("rp_date",{d:today()})}\n\n■ ${head}\n`;
+  text+=hist.length?hist.map(h=>`· ${h.date} | ${fDU(h.km)} | ${h.item}${h.cost?" | "+money(h.cost):""}${h.memo?" | "+h.memo:""}`).join("\n"):"· "+t("rp_none");
+  text+=`\n\n■ ${t("rp_parts")}\n`+b.consumables.map(c=>{const s=status(c);
+    return `· ${c.name}: ${s.label} (${s.text} / ${t("every",{v:cycleText(c)})})`;}).join("\n");
+  text+=`\n\n— ${t("rp_made")}`;
+  const html=`<h1>${esc(t("report"))}</h1><div class="p-sub">${esc(name)} · ${esc(info)} · ${esc(t("rp_date",{d:today()}))}</div>
+    <h2>${esc(head)}</h2>
+    <table><thead><tr><th>${esc(t("date"))}</th><th class="r">${esc(t("odometer"))}</th><th>${esc(t("item"))}</th><th class="r">${esc(t("cost"))}</th><th>${esc(t("memo"))}</th></tr></thead><tbody>
+    ${hist.length?hist.map(h=>`<tr><td>${esc(h.date)}</td><td class="r">${esc(fDU(h.km))}</td><td>${esc(h.item)}</td><td class="r">${h.cost?esc(money(h.cost)):"-"}</td><td>${esc(h.memo||"")}</td></tr>`).join("")
+      :`<tr><td colspan="5">${esc(t("rp_none"))}</td></tr>`}</tbody></table>
+    <h2>${esc(t("rp_parts"))}</h2>
+    <table><thead><tr><th>${esc(t("item"))}</th><th class="r">${esc(t("interval"))}</th><th class="r">${esc(t("last_done"))}</th><th>${esc(t("status"))}</th></tr></thead><tbody>
+    ${b.consumables.map(c=>{const s=status(c);return `<tr><td>${esc(c.name)}</td><td class="r">${esc(cycleText(c))}</td><td class="r">${c.cycle>0?esc(fDU(c.last)):esc(c.lastDate||"-")}</td><td>${esc(s.label)} (${esc(s.text)})</td></tr>`;}).join("")}
+    </tbody></table><div class="p-foot">${esc(t("rp_foot"))}</div>`;
+  return {text,html,count:hist.length};
+}
+function openReport(){
+  const b=B(),r=buildReport(b);
+  openSheet(`<h3>${esc(t("report"))}</h3>
+    <div class="note" style="margin-bottom:8px">${esc(t("rp_note"))}</div>
+    <div class="preview">${esc(r.text)}</div>
+    <div class="sheet-actions" style="margin-top:12px"><button class="btn primary" id="rpCopy">📋 ${esc(t("copy_text"))}</button>
+      <button class="btn ghost" id="rpPrint">🖨️ ${esc(t("print_pdf"))}</button></div>
+    <button class="btn ghost block" id="rpShare" style="margin-top:10px">${esc(t("share"))}</button>`);
+  $("#rpCopy").onclick=()=>copyText(r.text,t("t_report_copied"));
+  $("#rpPrint").onclick=()=>{$("#printArea").innerHTML=r.html;
+    try{window.print();}catch(e){toast(t("t_no_print"));}};
+  $("#rpShare").onclick=()=>{
+    if(navigator.share)navigator.share({title:t("report"),text:r.text}).catch(()=>{});else copyText(r.text,t("t_report_copied"));};
+}
+
+/* pre-ride checklist */
+function openCheck(group){
+  const b=B();
+  if(b.checkedDate!==today()){b.checked={};b.checkedDate=today();} // pre-ride check resets every day
+  let g=group||"ride";
+  function paint(){
+    const items=state.checkItems.filter(i=>i.g===g),map=g==="ride"?b.checked:state.tourChecked;
+    const done=items.filter(i=>map[i.id]).length;
+    openSheet(`<h3>${esc(t(g==="ride"?"q_check":"tour_kit"))}</h3>
+      <div class="seg" id="ckSeg" style="margin-bottom:6px">
+        <button data-g="ride" class="${g==="ride"?"on":""}">🧰 ${esc(t("q_check"))}</button>
+        <button data-g="tour" class="${g==="tour"?"on":""}">🎒 ${esc(t("tour_kit"))}</button></div>
+      <div class="chk-progress">${esc(t("ck_progress",{d:done,n:items.length}))}${g==="ride"?" · "+esc(bikeName(b)):""}</div>
+      <div id="ckList">${items.map(i=>`<div class="chk ${map[i.id]?"on":""}" data-id="${esc(i.id)}"><span class="box">✓</span><span class="ct">${esc(i.t)}</span>
+        <button class="del" data-del="${esc(i.id)}" aria-label="${esc(t("delete"))}">✕</button></div>`).join("")||`<div class="note" style="padding:14px 2px">${esc(t("ck_empty"))}</div>`}</div>
+      <div class="add-line"><input id="ckNew" aria-label="${esc(t("ck_add_ph"))}" placeholder="${esc(t("ck_add_ph"))}"><button class="btn ghost" id="ckAdd">${esc(t("add"))}</button></div>
+      <div class="sheet-actions" style="margin-top:14px">
+        ${g==="ride"?`<button class="btn ghost" id="ckClose">${esc(t("close"))}</button><button class="btn primary" id="ckDone">${esc(t("ck_done"))}</button>`
+                    :`<button class="btn ghost" id="ckReset">${esc(t("ck_reset"))}</button><button class="btn primary" id="ckClose">${esc(t("close"))}</button>`}</div>`);
+    $$("#ckSeg button").forEach(x=>x.onclick=()=>{g=x.dataset.g;paint();});
+    $$("#ckList .chk").forEach(row=>row.onclick=e=>{
+      const del=e.target.closest("[data-del]");
+      if(del){state.checkItems=state.checkItems.filter(i=>i.id!==del.dataset.del);save();paint();return;}
+      const id=row.dataset.id;if(map[id])delete map[id];else map[id]=true;save();paint();});
+    $("#ckAdd").onclick=()=>{const v=$("#ckNew").value.trim();if(!v){toast(t("t_ck_need"));return;}
+      state.checkItems.push({id:"u"+uid(),g,t:v});save();paint();};
+    $("#ckClose").onclick=()=>{closeSheet();renderDash();};
+    if(g==="ride")$("#ckDone").onclick=()=>{
+      if(done<items.length){toast(t("t_ck_left",{n:items.length-done}));return;}
+      b.lastCheck=today();save();closeSheet();renderDash();toast(t("t_ck_ok"));};
+    else $("#ckReset").onclick=()=>{state.tourChecked={};save();paint();};
+  }
+  paint();
+}
+
+/* ride log add / edit (several photos) */
+const MAX_PHOTOS=10;
+let draft=[];
+function openLogEdit(id){
+  const b=B(),l=id?b.logs.find(x=>x.id===id):null,isNew=!l;
+  draft=l?(l.photos||[]).map(r=>({ref:r})):[];
+  openSheet(`<h3>${esc(t(isNew?"log_new":"log_edit"))}</h3>
+    <div class="field"><div class="photo-head"><label>${esc(t("photos_label",{n:MAX_PHOTOS}))}</label><span class="pc num" id="photoCount"></span></div>
+      <div class="thumbstrip" id="thumbs"></div>
+      <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      <div class="note">${esc(t("photos_note"))}</div></div>
+    <div class="two"><div class="field"><label for="lDate">${esc(t("date"))}</label><input id="lDate" type="date" value="${l?esc(l.date):today()}"></div>
+      <div class="field"><label for="lDist">${esc(t("day_dist",{u:uL()}))}</label><input id="lDist" inputmode="numeric" value="${l&&l.dist?dU(l.dist):""}" placeholder="${isMi()?"110":"180"}"></div></div>
+    <div class="field"><label for="lTitle">${esc(t("title"))}</label><input id="lTitle" value="${l?esc(l.title):""}" placeholder="${esc(t("ph_ltitle"))}"></div>
+    <div class="field"><label for="lPlace">${esc(t("place"))}</label><input id="lPlace" value="${l?esc(l.place||""):""}" placeholder="${esc(t("ph_lplace"))}"></div>
+    <div class="field"><label for="lMemo">${esc(t("memo"))}</label><textarea id="lMemo" placeholder="${esc(t("ph_lmemo"))}">${l?esc(l.memo||""):""}</textarea></div>
+    <div class="sheet-actions">${!isNew?`<button class="btn ghost" id="lDelete" style="flex:0 0 44px;color:var(--crit)" aria-label="${esc(t("delete"))}">🗑</button>`:""}
+      <button class="btn ghost" id="lCancel">${BTN_CANCEL()}</button><button class="btn primary" id="lSave">${BTN_SAVE()}</button></div>`);
+  renderThumbs();
+  $("#thumbs").addEventListener("click",e=>{
+    if(e.target.closest(".add")){if(draft.length>=MAX_PHOTOS){toast(t("t_max_photos",{n:MAX_PHOTOS}));return;}$("#photoInput").click();return;}
+    const rm=e.target.closest("[data-rm]");if(rm){draft.splice(+rm.dataset.rm,1);renderThumbs();}});
+  $("#photoInput").onchange=handlePhotos;$("#lCancel").onclick=closeSheet;
+  let saving=false;
+  $("#lSave").onclick=async()=>{
+    if(saving)return;
+    const title=$("#lTitle").value.trim();
+    if(!title&&draft.length===0){toast(t("t_need_title"));return;}
+    saving=true;
+    const form={date:$("#lDate").value||today(),dist:inKm($("#lDist").value),title,place:$("#lPlace").value.trim(),memo:$("#lMemo").value.trim()};
+    const refs=[];
+    for(const d of draft){
+      if(d.ref){refs.push(d.ref);continue;}
+      const pid="p_"+uid();
+      if(await idbPut(pid,d.data)){photoCache.set(pid,d.data);refs.push(pid);}else refs.push(d.data);
+    }
+    const old=l?(l.photos||[]):[];
+    old.filter(r=>refs.indexOf(r)<0&&!isData(r)).forEach(r=>{idbDel(r);photoCache.delete(r);});
+    form.photos=refs;
+    if(isNew){form.id=uid();b.logs.unshift(form);}else{delete l.km;Object.assign(l,form);}
+    const ok=save();closeSheet();renderAll();
+    if(ok)toast(t("t_log_saved"));
+  };
+  if(!isNew)$("#lDelete").onclick=()=>{(l.photos||[]).forEach(r=>{if(!isData(r)){idbDel(r);photoCache.delete(r);}});
+    b.logs=b.logs.filter(x=>x.id!==id);save();closeSheet();renderAll();toast(t("t_deleted"));};
+}
+function renderThumbs(){
+  const c=$("#thumbs");if(!c)return;
+  c.innerHTML=draft.map((d,i)=>`<div class="th">${d.ref?imgTag(d.ref):`<img src="${d.data}" alt="">`}<button data-rm="${i}" aria-label="${esc(t("photo_remove"))}">✕</button></div>`).join("")
+    +(draft.length<MAX_PHOTOS?`<div class="add" role="button" aria-label="${esc(t("photo_add"))}">＋</div>`:"");
+  hydrate(c);
+  const pc=$("#photoCount");if(pc)pc.textContent=draft.length+" / "+MAX_PHOTOS;
+}
+function handlePhotos(e){
+  const room=MAX_PHOTOS-draft.length,all=[...e.target.files],files=all.slice(0,room);
+  if(all.length>room)toast(t("t_photos_cut",{n:MAX_PHOTOS,k:files.length}));
+  if(files.length&&files[0].lastModified&&draft.length===0&&$("#lDate"))$("#lDate").value=iso(new Date(files[0].lastModified));
+  files.forEach(f=>{const reader=new FileReader();
+    reader.onload=ev=>shrinkImage(ev.target.result,d=>{if(draft.length<MAX_PHOTOS){draft.push({data:d});renderThumbs();}});
+    reader.readAsDataURL(f);});
+  e.target.value="";
+}
+function shrinkImage(src,cb){
+  const img=new Image();
+  img.onload=()=>{const max=1280;let w=img.width,h=img.height;
+    if(w>max||h>max){const r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+    const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(img,0,0,w,h);
+    try{cb(cv.toDataURL("image/jpeg",0.78));}catch(e){cb(src);}};
+  img.onerror=()=>cb(src);img.src=src;
+}
+function copyText(text,msg){
+  const m=typeof msg==="string"?msg:t("t_copied");
+  const done=()=>toast(m);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+  else fallbackCopy(text,done);
+}
+function fallbackCopy(text,done){
+  const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{document.execCommand("copy");done();}catch(e){toast(t("t_copy_fail"));}
+  document.body.removeChild(ta);
+}
+function shareLog(l){
+  const text=composeShare(l);
+  if(navigator.share)navigator.share({title:l.title||t("ride_log"),text}).catch(()=>{});
+  else copyText(text,t("t_log_copied"));
+}
+
+
+/* ---------- my garage (several bikes) ---------- */
+function bikeRowsHTML(){
+  return state.bikes.map(b=>`<div class="bike-row" data-id="${b.id}">
+    <span class="b-emoji">🏍️</span>
+    <div class="b-main"><div class="b-name">${esc(bikeName(b))}${b.nick&&b.nick!==bikeName(b)?" · "+esc(b.nick):""}</div>
+      <div class="b-sub">${[b.mfr,yearText(b.year),fDU(b.odo)].filter(Boolean).map(esc).join(" · ")}</div></div>
+    ${b.id===state.activeBikeId?`<span class="pill good">${esc(t("in_use"))}</span>`:`<span class="pill" style="background:var(--surface-2);color:var(--muted)">${esc(t("select"))}</span>`}
+    ${state.bikes.length>1?`<button class="b-del" data-del="${b.id}" aria-label="${esc(t("delete"))}">🗑</button>`:""}</div>`).join("");
+}
+function bindBikeRows(root,after){
+  root.querySelectorAll(".bike-row").forEach(r=>r.onclick=e=>{
+    const del=e.target.closest("[data-del]");
+    if(del){confirmDeleteBike(del.dataset.del);return;}
+    if(r.dataset.id!==state.activeBikeId){state.activeBikeId=r.dataset.id;save();fillSettings();renderAll();toast(t("t_switched",{n:bikeName(B())}));}
+    if(after)after();});
+}
+function renderGarage(){
+  const el=$("#garageCard");
+  el.innerHTML=bikeRowsHTML()+`<button class="btn ghost block" id="addBikeBtn" style="margin-top:12px">＋ ${esc(t("add_bike"))}</button>
+    <div class="note">${esc(t("garage_note"))}</div>`;
+  bindBikeRows(el);$("#addBikeBtn").onclick=addBike;
+  $("#bikeFormTitle").textContent=t("bike_form",{n:bikeName(B())});
+}
+function openGarage(){
+  openSheet(`<h3>${esc(t("my_garage"))}</h3><div id="garageSheet">${bikeRowsHTML()}</div>
+    <div class="sheet-actions" style="margin-top:14px"><button class="btn ghost" id="gClose">${esc(t("close"))}</button><button class="btn primary" id="gAdd">＋ ${esc(t("add_bike"))}</button></div>`);
+  bindBikeRows($("#garageSheet"),closeSheet);$("#gClose").onclick=closeSheet;$("#gAdd").onclick=addBike;
+}
+function addBike(){
+  const b=newBike("mid");state.bikes.push(b);state.activeBikeId=b.id;save();closeSheet();fillSettings();renderAll();switchTab("set");
+  toast(t("t_new_bike"));
+}
+function confirmDeleteBike(id){
+  const b=state.bikes.find(x=>x.id===id);if(!b||state.bikes.length<2)return;
+  openSheet(`<h3>${esc(t("del_bike_q",{n:bikeName(b)}))}</h3>
+    <div class="note" style="margin-bottom:14px">${esc(t("del_bike_note"))}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="dbCancel">${esc(t("cancel"))}</button>
+      <button class="btn" id="dbOk" style="background:var(--crit);color:#fff">${esc(t("delete"))}</button></div>`);
+  $("#dbCancel").onclick=closeSheet;
+  $("#dbOk").onclick=()=>{b.logs.forEach(l=>(l.photos||[]).forEach(r=>{if(!isData(r)){idbDel(r);photoCache.delete(r);}}));
+    state.bikes=state.bikes.filter(x=>x.id!==id);if(state.activeBikeId===id)state.activeBikeId=state.bikes[0].id;
+    save();closeSheet();fillSettings();renderAll();toast(t("t_deleted"));};
+}
+
+/* ---------- settings ---------- */
+function fillCurrencySelect(){
+  const sel=$("#f-cur");
+  sel.innerHTML=CURRENCIES.map(c=>`<option value="${c}">${c} (${esc(curSymbol(c))})</option>`).join("");
+  sel.value=CUR;
+}
+function fillSettings(){
+  const b=B();
+  $("#f-nick").value=b.nick||"";$("#f-mfr").value=b.mfr||"";$("#f-year").value=b.year||"";
+  $("#f-model").value=b.model||"";$("#f-plate").value=b.plate||"";$("#f-odo").value=b.odo?dU(b.odo):"";
+  $("#f-cat").value=b.category||"mid";
+  $("#f-odo-label").textContent=t("odo_label",{u:uL()});
+  $("#f-lang").value=LANG;$("#f-unit").value=UNIT;fillCurrencySelect();
+}
+$("#saveSetBtn").onclick=()=>{
+  const b=B(),wasNewBike=!(b.model||b.mfr);
+  b.nick=$("#f-nick").value.trim();b.mfr=$("#f-mfr").value.trim();b.year=$("#f-year").value.trim();
+  b.model=$("#f-model").value.trim();b.plate=$("#f-plate").value.trim();b.odo=inKm($("#f-odo").value);
+  b.category=$("#f-cat").value;
+  state.isExample=false;save();renderAll();toast(t("t_saved"));
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if(wasNewBike&&(b.model||b.mfr))openSetupWizard(true);else switchTab("dash");
+};
+function setLanguage(l){
+  if(l!=="ko"&&l!=="en")return;
+  const old=LANG;LANG=l;flag("rg_lang",l);
+  relabelDefaults(old,l);save();
+  applyI18n();$("#footText").textContent=t("foot",{v:APP_VER});
+  fillSettings();renderAll();switchTab(curTab);renderPi();paintWelcomeLang();
+}
+$("#f-lang").onchange=e=>{setLanguage(e.target.value);toast(t("t_lang"));};
+$("#f-unit").onchange=e=>{UNIT=e.target.value==="mi"?"mi":"km";flag("rg_unit",UNIT);fillSettings();renderAll();toast(t("t_unit",{u:uL()}));};
+$("#f-cur").onchange=e=>{CUR=e.target.value;flag("rg_cur",CUR);renderAll();toast(t("t_cur",{c:CUR}));};
+
+/* bike-type default intervals */
+$("#applyPresetBtn").onclick=()=>{
+  const key=$("#f-cat").value,b=B();
+  if(key==="custom"){toast(t("t_custom"));return;}
+  openSheet(`<h3>${esc(t("preset_q",{c:catLabel(key)}))}</h3>
+    <div class="note" style="margin-bottom:14px">${esc(t("preset_note"))}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="apCancel">${esc(t("cancel"))}</button><button class="btn primary" id="apOk">${esc(t("apply"))}</button></div>`);
+  $("#apCancel").onclick=closeSheet;
+  $("#apOk").onclick=()=>{
+    const byName={};b.consumables.forEach(c=>byName[c.name]=c);
+    b.consumables=CATEGORY_PRESETS[key].map(([k,emoji,cycle,months])=>{const name=t(k);
+      const ex=byName[name];return {id:ex?ex.id:uid(),name,emoji,cycle,months:months||0,last:ex?ex.last:0,lastDate:ex?(ex.lastDate||""):""};});
+    b.category=key;save();closeSheet();renderAll();toast(t("t_preset"));
+  };
+};
+/* new / used bike first setup */
+$("#setupWizardBtn").onclick=()=>openSetupWizard(false);
+function openSetupWizard(afterRegister){
+  const b=B(),odo=b.odo||0;
+  let mode=b.purchase||"new";
+  function paint(){
+    const rows=b.consumables.map((c,i)=>`
+      <div style="display:flex;gap:9px;align-items:center;margin-bottom:9px">
+        <span style="width:30px;height:30px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;font-size:15px;flex:none">${c.emoji||"🔧"}</span>
+        <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">${esc(c.name)}</div>
+          <div style="font-size:11px;color:var(--muted)">${esc(t("every",{v:cycleText(c)}))}</div></div>
+        <input data-i="${i}" class="wz-last" inputmode="numeric" aria-label="${esc(t("wz_aria",{n:c.name}))}" style="width:104px;padding:9px 10px;border-radius:9px;border:1px solid var(--border-2);background:var(--surface-3);color:var(--text);font-size:13px"
+          placeholder="${mode==='new'?esc(fDU(odo)):esc(t("wz_unknown"))}" value="">
+      </div>`).join("");
+    openSheet(`<h3>${esc(t("wz_title"))}</h3>
+      <div class="note" style="margin-bottom:10px">${esc(t("wz_note"))}</div>
+      <div class="seg" id="wzMode" style="margin-bottom:14px">
+        <button data-m="new" class="${mode==='new'?'on':''}">🏍️ ${esc(t("wz_new"))}</button>
+        <button data-m="used" class="${mode==='used'?'on':''}">🔁 ${esc(t("wz_used"))}</button></div>
+      ${rows}
+      <div class="note" style="margin-top:4px">${esc(t(mode==='new'?"wz_new_note":"wz_used_note"))}</div>
+      <div class="sheet-actions" style="margin-top:14px"><button class="btn ghost" id="wzCancel">${esc(t(afterRegister?"later":"cancel"))}</button><button class="btn primary" id="wzSave">${esc(t("apply"))}</button></div>`);
+    $$("#wzMode button").forEach(x=>x.onclick=()=>{mode=x.dataset.m;paint();});
+    $("#wzCancel").onclick=()=>{closeSheet();if(afterRegister)switchTab("dash");};
+    $("#wzSave").onclick=()=>{
+      $$(".wz-last").forEach(inp=>{
+        const i=+inp.dataset.i,raw=inp.value.trim(),c=b.consumables[i];
+        if(raw===""){c.last=(mode==="new")?odo:Math.max(0,odo-(c.cycle||0));c.lastDate=(mode==="new")?today():(c.lastDate||"");}
+        else c.last=inKm(raw);
+      });
+      b.purchase=mode;save();closeSheet();renderAll();switchTab("dash");toast(t("t_wz_done"));
+    };
+  }
+  paint();
+}
+$("#resetBtn").onclick=()=>{
+  openSheet(`<h3>${esc(t("reset_q"))}</h3>
+    <div class="note" style="margin-bottom:14px">${esc(t("reset_note"))}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="rCancel">${esc(t("cancel"))}</button>
+      <button class="btn" id="rOk" style="background:var(--crit);color:#fff">${esc(t("reset"))}</button></div>`);
+  $("#rCancel").onclick=closeSheet;
+  $("#rOk").onclick=()=>{idbClear();photoCache.clear();state=emptyState();save();closeSheet();fillSettings();renderAll();switchTab("set");toast(t("t_reset"));};
+};
+
+/* backup / restore (compatible with the Korean GitHub version's backup files) */
+function stateWithoutPhotos(){const c=JSON.parse(JSON.stringify(state));c.bikes.forEach(b=>b.logs.forEach(l=>{l.photos=[];}));return c;}
+$("#backupBtn").onclick=()=>{
+  openSheet(`<h3>${esc(t("btn_backup"))}</h3>
+    <div class="note" style="margin-bottom:12px">${t("bk_note_html")}</div>
+    <button class="btn primary block" id="bkFile" style="padding:13px">💾 ${esc(t("bk_file"))}</button>
+    <button class="btn ghost block" id="bkCopy" style="margin-top:10px">📋 ${esc(t("bk_copy"))}</button>
+    <div class="note" style="margin-top:10px">${esc(t("bk_where"))}</div>`);
+  $("#bkFile").onclick=async()=>{
+    try{const payload={app:"rider-garage",edition:"pi",v:2,exported:new Date().toISOString(),state,photos:await idbAll()};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:"application/json"}));
+      const a=document.createElement("a");a.href=url;a.download="rider-garage-backup-"+today()+".json";
+      document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+      toast(t("t_bk_saved"));
+    }catch(e){toast(t("t_bk_fail"));}
+  };
+  $("#bkCopy").onclick=()=>copyText(JSON.stringify({app:"rider-garage",edition:"pi",v:2,state:stateWithoutPhotos()}),t("t_bk_copied"));
+};
+async function applyRestore(obj){
+  const s=migrate(obj&&obj.state?obj.state:obj);if(!s)throw new Error("format");
+  if(obj&&obj.photos&&typeof obj.photos==="object"){for(const id of Object.keys(obj.photos)){const d=obj.photos[id];if(isData(d)){await idbPut(id,d);photoCache.set(id,d);}}}
+  state=s;save();await migratePhotos();
+}
+$("#restoreBtn").onclick=()=>{
+  openSheet(`<h3>${esc(t("btn_restore"))}</h3>
+    <div class="note" style="margin-bottom:12px">${t("rs_note_html")}</div>
+    <button class="btn primary block" id="rsPick" style="padding:13px">📂 ${esc(t("rs_pick"))}</button>
+    <input type="file" id="rsFile" accept="application/json,.json,text/plain" hidden>
+    <div class="field" style="margin-top:14px"><label for="rsText">${esc(t("rs_paste"))}</label>
+      <textarea id="rsText" style="min-height:110px" placeholder="${esc(t("rs_paste_ph"))}"></textarea></div>
+    <div class="sheet-actions"><button class="btn ghost" id="rsCancel">${esc(t("cancel"))}</button><button class="btn ghost" id="rsOk">${esc(t("rs_text_btn"))}</button></div>`);
+  const finish=()=>{closeSheet();fillSettings();renderAll();switchTab("dash");toast(t("t_restored"));};
+  $("#rsPick").onclick=()=>$("#rsFile").click();
+  $("#rsFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+    rd.onload=async()=>{try{await applyRestore(JSON.parse(rd.result));finish();}catch(err){toast(t("t_bad_file"));}};rd.readAsText(f);};
+  $("#rsCancel").onclick=closeSheet;
+  $("#rsOk").onclick=async()=>{try{await applyRestore(JSON.parse($("#rsText").value));finish();}catch(e){toast(t("t_bad_format"));}};
+};
+
+/* ---------- share ---------- */
+function shareApp(){
+  const url=location.origin+"/";
+  const data={title:t("app_name"),text:t("share_text"),url};
+  if(navigator.share)navigator.share(data).catch(()=>{});
+  else copyText(url,t("t_link_copied"));
+}
+$("#shareBtn").onclick=shareApp;
+$("#shareBtn2").onclick=shareApp;
+
+/* ---------- tabs & fab ---------- */
+let curTab="dash";
+function switchTab(tb){
+  curTab=tb;["dash","log","maint","set"].forEach(k=>$("#scr-"+k).hidden=(k!==tb));
+  $$(".tabbar button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tb));
+  $("#hdrTitle").textContent=t("hdr_"+tb);$("#hdrSub").textContent=t("hdr_"+tb+"_sub");
+  $("#fab").hidden=(tb!=="log");window.scrollTo(0,0);
+}
+$$(".tabbar button").forEach(x=>x.onclick=()=>switchTab(x.dataset.tab));
+$("#fab").onclick=()=>openLogEdit(null);
+$("#clearSampleBtn").onclick=()=>{idbClear();photoCache.clear();state=emptyState();save();fillSettings();renderAll();switchTab("set");toast(t("t_sample_cleared"));};
+
+/* ---------- privacy policy & terms (same text as /privacy.html and /terms.html) ---------- */
+function openDoc(kind){
+  openSheet(`<h3>${esc(t(kind))}</h3>
+    <div class="preview" style="max-height:60vh">${esc(t(kind==="privacy"?"pv_body":"tm_body",{mail:$("#contactLink").textContent,ver:APP_VER}))}</div>
+    <button class="btn primary block" id="docOk" style="margin-top:12px">${esc(t("ok"))}</button>`);
+  $("#docOk").onclick=closeSheet;
+}
+$("#privacyBtn").onclick=()=>openDoc("privacy");
+$("#termsBtn").onclick=()=>openDoc("terms");
+
+/* ---------- onboarding ---------- */
+function paintWelcomeLang(){$$("#wLang button").forEach(x=>x.classList.toggle("on",x.dataset.l===LANG));}
+$$("#wLang button").forEach(x=>x.onclick=()=>{setLanguage(x.dataset.l);if(!flag("rg_cur")){CUR=defaultCur();fillCurrencySelect();}});
+function finishOnboarding(mode){
+  state=(mode==="sample")?sampleState():emptyState();save();
+  $("#welcome").hidden=true;fillSettings();renderAll();
+  if(mode==="sample"){switchTab("dash");toast(t("t_sample_loaded"));}
+  else{switchTab("set");toast(t("t_register"));}
+}
+$("#wStart").onclick=()=>finishOnboarding("start");
+$("#wSample").onclick=()=>finishOnboarding("sample");
+
+/* ---------- boot ---------- */
+function renderAll(){renderDash();renderLogs();renderMaint();renderGarage();}
+$("#verText").textContent="v"+APP_VER;
+applyI18n();
+$("#footText").textContent=t("foot",{v:APP_VER});
+fillSettings();renderAll();switchTab("dash");paintWelcomeLang();
+if(firstRun)$("#welcome").hidden=false;
+idbOpen().then(ok=>{if(!ok)return;migratePhotos().then(()=>{renderDash();renderLogs();});});
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
+
+
+/* ============================================================
+   Pi Network login (Pi SDK 2.0)
+   - In the Pi Browser the app signs in automatically with Pi.
+   - The access token is checked on our server (/api/me → api.minepi.com/v2/me)
+     before we trust the username. Nothing about the Pi account is saved on the phone.
+   - Sandbox mode is switched on/off with the Vercel env var PI_SANDBOX=true.
+   ============================================================ */
+const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null};
+let PI_SANDBOX=false;
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);}
+async function postJSON(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+  let data=null;try{data=await r.json();}catch(e){}
+  return {ok:r.ok,status:r.status,data};
+}
+async function piBoot(){
+  try{const r=await withTimeout(fetch("/api/config",{cache:"no-store"}),5000);
+    if(r.ok){const c=await r.json();PI_SANDBOX=!!c.sandbox;}}catch(e){}
+  if(!window.Pi){renderPi();return;}
+  try{await Pi.init({version:"2.0",sandbox:PI_SANDBOX});PI.sdk=true;}catch(e){PI.sdk=false;}
+  renderPi();
+  if(PI.sdk)piLogin(true);
+}
+async function piLogin(silent){
+  if(PI.busy)return;
+  if(!PI.sdk){if(!silent)toast(t("t_pi_open"));return;}
+  PI.busy=true;PI.error="";renderPi();
+  try{
+    const auth=await withTimeout(Pi.authenticate(["username","payments"],onIncompletePaymentFound),silent?12000:40000);
+    const v=await postJSON("/api/me",{accessToken:auth.accessToken});
+    if(!v.ok||!v.data||!v.data.username)throw new Error("verify");
+    PI.user={uid:v.data.uid,username:v.data.username};PI.token=auth.accessToken;
+    if(!silent)toast(t("t_pi_hi",{n:PI.user.username}));
+  }catch(e){
+    PI.error=(e&&e.message==="timeout")?"timeout":"fail";
+    if(!silent)toast(t(PI.error==="timeout"?"t_pi_open":"t_pi_fail"));
+  }
+  PI.busy=false;PI.tried=true;renderPi();
+}
+/* A payment that was started earlier but not finished: let the server finish (or cancel) it */
+function onIncompletePaymentFound(payment){
+  try{postJSON("/api/incomplete",{paymentId:payment&&payment.identifier,txid:payment&&payment.transaction&&payment.transaction.txid}).catch(()=>{});}catch(e){}
+}
+function renderPi(){
+  const chip=$("#piChip"),card=$("#piCard");
+  if(PI.user){chip.hidden=false;chip.innerHTML=`<span class="pi-dot">π</span>${esc(PI.user.username)}`;}
+  else chip.hidden=true;
+  let html;
+  if(PI.user){
+    html=`<div class="pi-row"><span class="pi-badge">π</span><div class="pi-main">
+      <div class="pi-name">@${esc(PI.user.username)}</div><div class="pi-sub">${esc(t("pi_signed"))}</div></div>
+      <span class="pill good">${esc(t("pi_verified"))}</span></div>
+      <div class="note" style="margin-top:10px">${esc(t("pi_note_in"))}</div>`;
+  }else if(PI.busy){
+    html=`<div class="pi-row"><span class="pi-badge">π</span><div class="pi-main">
+      <div class="pi-name">${esc(t("pi_connecting"))}</div><div class="pi-sub">${esc(t("pi_wait"))}</div></div></div>`;
+  }else{
+    const sub=(!PI.sdk||PI.error==="timeout")?t("pi_need_browser"):(PI.error?t("pi_failed"):t("pi_not_signed"));
+    html=`<div class="pi-row"><span class="pi-badge">π</span><div class="pi-main">
+      <div class="pi-name">${esc(t("pi_guest"))}</div><div class="pi-sub">${esc(sub)}</div></div></div>
+      <button class="btn primary block" id="piLoginBtn" style="margin-top:12px">${esc(t("pi_login"))}</button>
+      <div class="note" style="margin-top:10px">${esc(t("pi_note_out"))}</div>`;
+  }
+  card.innerHTML=html;
+  const lb=$("#piLoginBtn");if(lb)lb.onclick=()=>piLogin(false);
+}
+$("#piChip").onclick=()=>switchTab("set");
+renderPi();
+piBoot();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+# Rider Garage (Pi 전용 버전) — 인수인계 메모
+
+새 대화방의 Claude에게: 이 zip은 "라이더 개러지" v2.3(한국어, GitHub Pages 배포판)의 전체 소스와,
+Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 위해 정해 둔 내용입니다.
+사용자(제이진)는 비개발자이며, 모든 답변은 한국어로, 직접 수정 없이 바로 쓸 수 있는 완성 파일을 원합니다.
+
+## 1. 두 앱의 관계 (중요)
+- **기존 앱(한국어판)은 그대로 유지**: https://kjjr7329-dotcom.github.io/ (GitHub Pages, 저장소 `kjjr7329-dotcom.github.io`).
+  파이 계정이 없는 한국 라이더용, 네이버 카페(cafe.naver.com/ridergarage)와 연계. 이 폴더 `app/`이 현재 배포본 v2.3.
+- **파이 전용 버전은 별도 앱**으로 새로 만든다. 기존 앱의 코드를 복사해 시작하되, 기존 앱 파일은 건드리지 않는다.
+
+## 2. 사용자가 정한 것
+- KYC 완료, 메인넷 지갑 이전(마이그레이션) 완료 (수년간 채굴)
+- 파이 결제 방식: **프리미엄 기능** (기본 무료 + 소액 파이로 Pro 잠금 해제)
+- 호스팅: **Vercel** (사용자는 이미 Vercel 사용 경험 있음: saja300.vercel.app)
+- 언어: **영어 + 한국어** (폰 언어로 자동 선택, 설정에서 변경) + km/마일 단위 선택
+- 1인 참가, 하루 약 2시간
+
+## 3. 무료 / Pro 구성 (제안, 사용자 확정 전)
+- 무료: 바이크 1대, 소모품 교체 알림, 비용·연비·보험 장부, 라이딩 일지, 출발 전 점검, 백업 파일
+- Garage Pro (1회 결제, 예: 1 Pi): 바이크 여러 대, 정비 이력서 내보내기, 클라우드 백업(파이 계정으로 복원, 사진 제외)
+- 결제 기록·클라우드 백업 저장: Vercel 무료 저장소(Upstash Redis via Vercel Marketplace)
+
+## 4. 파이 앱 필수 조건 (메인넷 등록 기준 + 해커톤)
+- 로그인은 **Pi 인증만** (이메일·제3자 로그인 금지). 결제는 **Pi만** (원화·다른 코인 금지)
+- 외부 사이트 이동 금지(사례별 심사) → 협찬 배너, 문의 mailto 외 외부 링크, 구글 애널리틱스 제거
+- 꼭 필요한 데이터만 수집, 개인정보 처리방침 필수
+- 앱 주소/이름이 "pi"로 시작하거나 파이 브랜드 오용 금지 → 영어명 "Rider Garage", 주소 예 `rider-garage.vercel.app`
+- 완성도 있는 UI, 정상 작동
+- 해커톤 제출물: 3분 이내 공개 시연 영상, 영어 이름·로고·설명, 미리보기 이미지, PiNet 연동, 개인정보 처리방침, 팀원 목록
+- 해커톤 심사: 메인넷 등록 기준 부합, Pi 활용도, 기술 완성도·혁신, UI/UX·접근성, 장기 활용성, 독창성
+- 상금: 심사위원 선정 25,000/15,000/10,000 USDT + 커뮤니티 참여상(최대 2팀, 합계 150,000 USDT, 실사용자·재방문 기준)
+- **마감: 2027-01-05 23:59 PT = 한국 2027-01-06(수) 16:59**. 목표 제출일 2027-01-01
+- 참가 등록: https://developers.minepi.com/hackathon/register (팀원 전원 등록 필요)
+- 공식 페이지: https://minepi.com/pi-next/ , 서밋 정리: https://minepi.com/blog/ecosystem-summit-recap/
+
+## 5. Pi SDK 기술 메모 (공식 개발자 가이드 기준, 문서 날짜 불명확 — 최신 여부 확인 필요)
+- 스크립트: `<script src="https://sdk.minepi.com/pi-sdk.js"></script>` → `Pi.init({ version: "2.0", sandbox: true/false })`
+- 로그인: `Pi.authenticate(["username","payments"], onIncompletePaymentFound)` → `{ accessToken, user:{uid, username} }`
+- 서버에서 토큰 검증: `GET https://api.minepi.com/v2/me` 헤더 `Authorization: Bearer <accessToken>` (검증 전엔 uid 저장 금지)
+- 결제(클라이언트): `Pi.createPayment({amount, memo, metadata}, {onReadyForServerApproval(paymentId), onReadyForServerCompletion(paymentId, txid), onCancel(paymentId), onError(error, payment)})`
+- 서버 승인: `POST https://api.minepi.com/v2/payments/{id}/approve`, 완료: `POST .../complete` body `{txid}`, 헤더 `Authorization: Key <API 키>`
+- 조회: `GET https://api.minepi.com/v2/payments/{id}`. `/complete`가 200일 때만 결제 완료로 처리
+- 미완료 결제(onIncompletePaymentFound)는 서버에서 complete 처리하도록 구현할 것
+- 샌드박스: 개발자 포털의 Development URL을 PC 브라우저로 열고, 파이 앱 → Pi Utilities → Authorize Sandbox에 코드 입력. 테스트넷 Test-Pi 필요
+- 도메인 확인: 사이트 루트에 `validation-key.txt` (포털에 표시된 값) → "Verify domain"
+- 테스트넷 앱과 메인넷 앱은 따로 등록(네트워크 선택은 변경 불가). 테스트넷은 최대 10명 화이트리스트
+- 메인넷은 메인넷 API 키 따로 발급(테스트넷 키로는 실패)
+- 새 "Developer Web Console"(developers.minepi.com): AI 코딩 에이전트(MCP) 지원, Laravel·Go·FastAPI·Node/Express·Ruby 지원. PC 브라우저에서 되는지는 미확인
+- API 키 입력·로그인·인증은 보안상 Claude가 대신하지 않음 → 사용자가 Vercel 환경변수(예: `PI_API_KEY`)에 직접 붙여넣도록 화면 순서대로 안내
+
+## 6. 5주 일정
+| 주차 | 사용자 | Claude |
+|---|---|---|
+| 1주 (~12/4) | 해커톤 등록, 개발자 포털에 테스트넷 앱 등록, Vercel 새 프로젝트 | 기본판: 영어/한국어, km/마일, Pi 로그인, 외부 링크 제거 |
+| 2주 (~12/11) | API 키를 Vercel에 입력, 샌드박스 연결 | 결제 서버(/api), Pro 기능, 클라우드 백업 |
+| 3주 (~12/18) | 테스트넷에서 친구 최대 10명 테스트 | 피드백 반영, 메인넷 준비 |
+| 4주 (~12/25) | 메인넷 앱 등록, 도메인 확인 | 영어 소개문, 로고, 미리보기 이미지, 개인정보 처리방침 |
+| 5주 (~1/1) | 시연 영상 녹화, 제출 | 영상 대본, 제출 문구 |
+
+## 7. 기존 소스 구조 (src/)
+- `head_top.html`(메타·GA) + `css_v1.css` + `css_add.css` + `body.html` + `app1.js`/`app2.js`/`app3.js` → `python3 build.py` → `app/index.html`
+- app1: 상수·저장(localStorage `rider_garage_v1`, v2 구조)·IndexedDB 사진·프리셋·status()·대시보드·차계부
+- app2: 일지·사진 뷰어·시트·소모품/정비/비용 편집·정비 이력서·체크리스트·공유
+- app3: 내 차고·설정·초기등록 마법사·백업/복원·설치 안내·탭·개인정보 처리방침·온보딩·부트
+- 협찬 배너: app1 상단 `SPONSOR` 객체 / GA: `track()` 함수 + head_top.html 스니펫 → 파이판에서 제거
+- 테스트: `test_v2.py`, `test_v22.py` (Playwright, `python3 -m http.server 8765`로 app/ 띄우고 실행, 경로는 새 환경에 맞게 수정 필요)
+- 아이콘: 사용자 제공 메탈 엠블럼 로고 (app/icons/)
+- sw.js는 배포 때마다 `CACHE` 버전 숫자를 올림
+
+## 8. 다음 할 일 (새 방에서 바로)
+1. 사용자가 해커톤 등록·개발자 콘솔 화면을 캡처해 오면 다음 단계 안내
+2. Claude는 파이판 기본판 제작 시작: `rider-garage-pi/` (Vercel 구조: `public/` 정적 파일 + `api/` 서버 함수)
+
+## 9. 진행 기록
+### 2026-11-27 — 1주차 기본판 v1.0 완료 (이 폴더 `rider-garage-pi/`)
+- 구조: `src/`(i18n.js 영/한 사전 · docs.json 방침/약관 · app1~3.js · pi.js · css_pi.css) → `python3 src/build.py` → `public/index.html, privacy.html, terms.html`
+- 저장 키 `rider_garage_pi_v1`, IndexedDB `rider_garage_pi` (한국어판과 분리). 데이터는 항상 km·리터로 저장, 화면에서만 환산
+- 언어/단위/통화는 기기 설정(localStorage `rg_lang`,`rg_unit`,`rg_cur`). 언어 전환 시 기본 소모품·점검 항목 이름 자동 번역(`relabelDefaults`)
+- Pi: `/api/config`(PI_SANDBOX) → `Pi.init({version:"2.0",sandbox})` → 자동 `authenticate(["username","payments"])` (12초 제한) → `/api/me` 검증. 아무것도 저장 안 함
+- `/api/incomplete`: Pi 서버에서 결제 조회 후 txid 있으면 complete, 없으면 cancel (PI_API_KEY 필요)
+- 제거: GA, 협찬 배너, 네이버 쇼핑 링크, 설치 안내
+- 테스트: Playwright 35개 통과(가짜 Pi SDK·서버로 영어/마일/달러, 한국어/km/원, 언어 전환, 로그인, 한국어판 백업 복원, 외부 링크 없음)
+- 남은 것: 로고 이미지에 한글 "라이더 개러지"가 들어 있음 → 4주차에 영어 로고 필요
+- 다음(2주차): Free/Pro 구성 사용자 확정 → Upstash Redis 연결 → /api/approve, /api/complete, Pro 잠금(바이크 2대 이상·이력서·클라우드 백업)
+
+### 2026-11-27 (2) — 파이 공식 agents.md 기준 수정
+- 해커톤 참가 등록 완료(@kjjr7329). 앱 출품은 마감 전 해커톤 페이지에서 별도로.
+- 앱 생성은 콘솔 MCP(`https://developers.minepi.com/mcp`, 도구 create_app·update_app·verify_app_url_ownership 등)로 하도록 안내됨
+- 샌드박스는 localhost/터널만 → Vercel 앱은 PI_SANDBOX 없이, 도메인 확인 후 받는 pinet.com 주소를 Pi 브라우저에서 테스트
+- vercel.json에 CSP frame-ancestors('self', *.pinet.com, *.minepi.com) 추가, API 키 환경변수 이름 PI_NETWORK_API_KEY (PI_API_KEY도 인식)

@@ -1,0 +1,8 @@
+{
+  "name": "rider-garage-pi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rider Garage — Pi Network edition (static app in public/, server functions in api/)",
+  "engines": { "node": ">=18" }
+}
