@@ -1,8 +1,12 @@
 "use strict";
-const APP_VER="1.0";
+const APP_VER="1.1";
 const KEY="rider_garage_pi_v1";
 // Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
 const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
+// Pi login + Garage Pro state (filled in by pi.js). Pro is decided by our server; the flag is only a cache.
+const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null,pro:false,paying:false,pending:null};
+const PRO_PRICE=20;
+function isPro(){return PI.pro||flag("rg_pro")==="1";}
 
 /* ---------- basic tools ---------- */
 const $=s=>document.querySelector(s);
@@ -430,14 +434,14 @@ function renderMaint(){
   }else{
     const h=[...b.history].sort((x,y)=>(x.date<y.date?1:(x.date>y.date?-1:(y.km||0)-(x.km||0))));
     el.innerHTML=`<div class="btn-row"><button class="btn primary" id="addHistBtn">＋ ${esc(t("add_hist"))}</button>
-        <button class="btn ghost" id="reportBtn">📄 ${esc(t("report"))}</button></div>
+        <button class="btn ghost" id="reportBtn">📄 ${esc(t("report"))}${isPro()?"":` <span class="pro-tag">PRO</span>`}</button></div>
       <div class="card" id="histCard">${h.length?h.map(x=>`<div class="hist-item" data-id="${esc(x.id)}"><span class="h-icon">${x.emoji||"🔧"}</span>
         <div class="h-main"><div class="h-name">${esc(x.item)}</div>
           <div class="h-sub">${esc(x.date)}${x.cost?" · "+esc(money(x.cost)):""}${x.memo?" · "+esc(x.memo):""}</div></div>
         <div class="h-km num">${fD(x.km)}<small>${uL()}</small></div></div>`).join("")
         :`<div class="empty" style="padding:24px"><div class="e-emoji">📋</div><p>${t("no_hist_html")}</p></div>`}</div>
       <div class="note" style="margin:10px 2px">${esc(t("hist_note"))}</div>`;
-    $("#addHistBtn").onclick=()=>openHist(null);$("#reportBtn").onclick=openReport;
+    $("#addHistBtn").onclick=()=>openHist(null);$("#reportBtn").onclick=()=>{if(!isPro()){openProSheet("report");return;}openReport();};
     el.querySelectorAll("#histCard .hist-item").forEach(r=>r.onclick=()=>openHist(r.dataset.id));
   }
 }

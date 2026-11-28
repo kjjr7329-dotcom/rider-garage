@@ -40,13 +40,19 @@ Vercel 무료(Hobby)는 비상업용이라, 파이 결제(Garage Pro)를 넣기 
 3. 주소 예: `https://rider-garage.<계정이름>.workers.dev`
 4. 파이 콘솔 → My apps → Rider Garage → Settings → Public URL을 새 주소로 바꾸고 도메인 다시 확인
 
-## 환경변수 (Cloudflare → Pages 프로젝트 → Settings → Variables and Secrets)
+## 환경변수 (Cloudflare → Workers & Pages → rider-garage → Settings → Variables and Secrets)
 | 이름 | 종류 | 값 | 언제 |
 |---|---|---|---|
-| `PI_NETWORK_API_KEY` | Secret | 파이 콘솔 Settings에서 만든 API 키 | 결제 기능 때 (직접 붙여넣기, 채팅·코드에 절대 올리지 마세요) |
+| `PI_NETWORK_API_KEY` | **Secret** | 파이 콘솔 Settings → API key → Generate new key | 결제 기능에 필요 (직접 붙여넣기, 채팅·코드에 절대 올리지 마세요) |
 | `PI_SANDBOX` | Text | 넣지 않음 | 내 PC 샌드박스 테스트 때만 `true` |
 
-※ 파이 공식 안내: 샌드박스는 localhost(내 PC)에서만 열립니다. 배포된 앱은 Pi 브라우저에서 주소를 열어 테스트합니다.
+저장소(KV) `RG_KV`는 배포할 때 Cloudflare가 자동으로 만듭니다 (Pro 구매 기록 `pro:<uid>`, 결제 상태 `pay:<id>`, 클라우드 백업 `bk:<uid>`).
+
+## Garage Pro (20 Pi, 1회 결제 · 평생)
+- 무료: 바이크 1대 + 모든 기본 기능
+- Pro: 바이크 무제한 · 정비 이력서 · 클라우드 백업(기록만, 사진 제외)
+- 결제 흐름: 앱 `Pi.createPayment` → `/api/pay/approve`(본인·금액·상품 확인 후 승인) → `/api/pay/complete`(파이 txid로 완료 → Pro 지급 1회) · 끊긴 결제는 `/api/incomplete`
+- 가격은 서버 `lib/pi.js`의 `PRO.amount`가 기준 (앱의 `PRO_PRICE`는 표시용)
 
 ## 도메인 확인 (validation-key.txt)
 개발자 포털에서 보여주는 값을 `public/validation-key.txt` 파일로 만들어 올린 뒤 "Verify domain".

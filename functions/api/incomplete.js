@@ -1,25 +1,21 @@
-// POST /api/incomplete — a payment that was started earlier but never finished.
-// If Pi reports a blockchain transaction, complete it; if not, cancel it.
-import { json, readBody, piServer, validId } from "../../lib/pi.js";
+// POST /api/incomplete — Pi found a payment this user started earlier but did not finish.
+// Only the payment's owner can trigger this. If the blockchain transaction exists, finish it
+// (and grant Pro); otherwise cancel it so the user can try again.
+import { json, readBody, verifyUser, piServer, validId } from "../../lib/pi.js";
+import { completeAndGrant } from "./pay-complete.js";
 
 export async function onRequestPost({ request, env }) {
-  const { paymentId } = await readBody(request);
+  const { paymentId, accessToken } = await readBody(request);
   if (!validId(paymentId)) return json({ error: "paymentId" }, 400);
-  try {
-    const p = await piServer(env, `/payments/${paymentId}`);
-    if (!p.ok) return json({ error: "lookup", detail: p.data }, p.status);
-    const pay = p.data || {};
-    const st = pay.status || {};
-    if (st.developer_completed || st.cancelled || st.user_cancelled) return json({ done: true });
-    const txid = pay.transaction && pay.transaction.txid;
-    if (txid) {
-      // use the txid reported by Pi itself, not one sent by the phone
-      const c = await piServer(env, `/payments/${paymentId}/complete`, "POST", { txid });
-      return json({ completed: c.ok }, c.ok ? 200 : c.status);
-    }
-    const x = await piServer(env, `/payments/${paymentId}/cancel`, "POST");
-    return json({ cancelled: x.ok }, x.ok ? 200 : x.status);
-  } catch {
-    return json({ error: "upstream" }, 502);
-  }
+  const user = await verifyUser(env, accessToken);
+  if (!user) return json({ error: "auth" }, 401);
+  const p = await piServer(env, `/payments/${paymentId}`);
+  if (!p.ok) return json({ error: "lookup" }, p.status === 404 ? 404 : 502);
+  const pay = p.data || {};
+  const st = pay.status || {};
+  if (pay.user_uid !== user.uid) return json({ error: "owner" }, 403);
+  if (st.cancelled || st.user_cancelled) return json({ done: true });
+  if (pay.transaction && pay.transaction.txid) return completeAndGrant(env, paymentId, user.uid);
+  const x = await piServer(env, `/payments/${paymentId}/cancel`, "POST");
+  return json({ cancelled: x.ok }, x.ok ? 200 : 502);
 }

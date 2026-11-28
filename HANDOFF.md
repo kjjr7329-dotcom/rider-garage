@@ -118,3 +118,11 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - update_app으로 frontend_url → https://rider-garage.kjjr7329.workers.dev, verify_app_url_ownership 성공
 - **PiNet 주소: https://ridergarageyptp4122.pinet.com** (Pi 브라우저 테스트·공유 링크용, 앱의 PI_SHARE_URL)
 - 남은 체크리스트: add_privacy_policy(메인넷에서 privacy_policy_url=/privacy), create_wallet, process_transaction
+
+### 2026-11-28 (5) — Garage Pro 결제 기능 v1.1
+- 앱 지갑 생성 완료(사용자, seed는 사용자가 노트에 보관). Vercel 프로젝트 정리, 저장소에서 api/·vercel.json 삭제
+- 서버: lib/pi.js(PRO={garage_pro,20}, verifyUser, isProPayment, grantPro, KV), functions/api/{pay-approve,pay-complete,backup,incomplete,me,config}.js, worker.js 라우트, wrangler.jsonc에 KV RG_KV(자동 생성)
+- 보안: approve/complete/incomplete 모두 accessToken으로 본인 확인 + 결제 소유자·금액·상품 검증, complete는 Pi가 준 txid 사용, Pro 지급 1회(중복 방지), 백업 512KB 제한
+- 앱: 설정에 Garage Pro 카드, 바이크 2대 이상·정비 이력서·클라우드 백업 잠금(PRO 표시), 결제 완료 환영 화면, 아이디 칩에 PRO 표시, 개인정보 방침에 구매 기록·클라우드 백업 추가
+- 테스트: 가짜 Pi 서버+wrangler dev로 서버 21개, 브라우저 결제 흐름 18개, 기존 35개 통과
+- 다음: 사용자가 API 키 생성 → Cloudflare Secret PI_NETWORK_API_KEY 등록 → Pi 브라우저에서 실제 테스트넷 20 Test-π 결제 → 블록익스플로러에서 앱 지갑 입금 확인

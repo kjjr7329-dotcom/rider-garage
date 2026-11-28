@@ -9,5 +9,6 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  "kv_namespaces": [{ "binding": "RG_KV" }],
   "observability": { "enabled": true }
 }

@@ -395,6 +395,18 @@
     header.top .icon-btn{width:34px;height:34px}
     .pi-chip{font-size:11.5px;padding:5px 8px}
   }
+  /* ---- Garage Pro ---- */
+  .pro-tag{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 5px;border-radius:5px;
+    background:var(--accent);color:var(--on-accent);vertical-align:middle;margin-left:3px;line-height:1.2}
+  .pro-list{list-style:none;margin:4px 0 12px;padding:0}
+  .pro-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)}
+  .pro-list li:last-child{border-bottom:0}
+  .pro-list li>span{font-size:20px;line-height:1.2;flex:none;width:26px;text-align:center}
+  .pro-list b{display:block;font-size:14px}
+  .pro-list small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.4}
+  .pro-price{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 12px}
+  .pro-price b{font-size:28px;color:var(--accent)}
+  .pro-price span{color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -442,6 +454,7 @@
 
       <div class="set-group" data-i18n="grp_pi"></div>
       <div class="card" id="piCard"></div>
+      <div class="card pro-card" id="proCard" style="margin-top:10px"></div>
 
       <div class="set-group" data-i18n="grp_garage"></div>
       <div class="card" id="garageCard"></div>
@@ -500,6 +513,7 @@
           <button class="btn ghost" id="backupBtn" data-i18n="btn_backup"></button>
           <button class="btn ghost" id="restoreBtn" data-i18n="btn_restore"></button>
         </div>
+        <button class="btn ghost block" id="cloudBtn" style="margin-top:10px"></button>
         <button class="btn ghost block" id="resetBtn" style="margin-top:10px;color:var(--crit)" data-i18n="btn_reset"></button>
       </div>
 
@@ -703,7 +717,27 @@ en:{
   pi_signed:"Signed in with Pi Network",pi_verified:"Verified",pi_connecting:"Connecting to Pi…",pi_wait:"Please approve in the Pi Browser",
   pi_guest:"Not signed in",pi_need_browser:"Open this app in the Pi Browser to sign in with Pi",pi_failed:"Sign-in didn't finish. Please try again.",
   pi_not_signed:"Sign in to connect your Pi account",pi_login:"Sign in with Pi",
-  pi_note_in:"Your garage records stay on this phone. Garage Pro, paid with Pi, is coming soon.",
+  pi_note_in:"Your garage records stay on this phone.",
+  garage_note_free:"Tap a bike to switch to it. The free plan has 1 bike — Garage Pro adds more.",
+  pro_lead:"One payment, yours forever. Unlock everything for your garage.",
+  pro_why_bikes:"Free accounts can keep 1 bike. Upgrade to add more bikes to your garage.",
+  pro_why_report:"The service history report is a Garage Pro feature — great proof of care when you sell.",
+  pro_why_cloud:"Cloud backup is a Garage Pro feature — never lose your records when you change phones.",
+  pro_f1:"Unlimited bikes",pro_f1d:"Parts, costs and rides kept separately for each bike.",
+  pro_f2:"Service history report",pro_f2d:"One page of records to copy, share or save as PDF.",
+  pro_f3:"Cloud backup",pro_f3d:"Save your records to the cloud and restore them on any phone (photos stay on your phone).",
+  pro_once:"one-time · lifetime",pro_buy:"Upgrade with Pi · {n} π",pro_paying:"Payment in progress…",
+  pro_note:"Paid with Pi through your Pi wallet. Your Pro status is linked to your Pi account.",
+  pro_welcome:"Welcome to Garage Pro!",pro_welcome_d:"Thank you for supporting Rider Garage. Everything below is now unlocked.",
+  pro_active:"Active · linked to your Pi account",pro_short:"Unlimited bikes · service report · cloud backup",
+  cloud_title:"Cloud backup",
+  cloud_note_html:"Saves your records (bikes, parts, costs, service log, rides) to our server, linked to your Pi account. <b>Photos are not uploaded</b> — keep them with [Export backup].",
+  cloud_save:"Save to cloud now",cloud_load:"Restore from cloud",cloud_delete:"Delete my cloud backup",
+  cloud_load_q:"Restore from cloud?",cloud_load_note:"Your current records will be replaced by the cloud backup saved on {d} (UTC). Photos on this phone are kept.",
+  t_pro_restored:"Your earlier payment finished · Garage Pro is active",t_pro_already:"You already have Garage Pro",
+  t_pay_error:"Payment didn't go through · please try again",t_pay_pending:"Payment is being confirmed · reopen the app in a moment",
+  t_pay_cancel:"Payment cancelled",t_cloud_saved:"Saved to the cloud",t_cloud_big:"Too much data for cloud backup · use Export backup",
+  t_cloud_fail:"Cloud backup failed · check your connection",t_cloud_none:"No cloud backup yet",t_cloud_deleted:"Cloud backup deleted",
   pi_note_out:"Everything else in the app works without signing in.",
 
   /* toasts */
@@ -843,7 +877,27 @@ ko:{
   pi_signed:"파이 네트워크로 로그인됨",pi_verified:"인증됨",pi_connecting:"파이에 연결 중…",pi_wait:"Pi 브라우저에서 승인해 주세요",
   pi_guest:"로그인 안 됨",pi_need_browser:"Pi 브라우저에서 열면 파이 계정으로 로그인할 수 있어요",pi_failed:"로그인이 끝나지 않았어요. 다시 시도해 주세요.",
   pi_not_signed:"로그인하면 파이 계정이 연결돼요",pi_login:"파이로 로그인",
-  pi_note_in:"차고 기록은 이 폰에만 저장돼요. 파이로 결제하는 Garage Pro가 곧 추가됩니다.",
+  pi_note_in:"차고 기록은 이 폰에만 저장돼요.",
+  garage_note_free:"바이크를 누르면 그 바이크로 전환돼요. 무료는 바이크 1대, Garage Pro는 여러 대까지 등록할 수 있어요.",
+  pro_lead:"한 번 결제하면 평생 사용. 내 차고의 모든 기능을 열어 보세요.",
+  pro_why_bikes:"무료 계정은 바이크 1대까지예요. 업그레이드하면 여러 대를 등록할 수 있어요.",
+  pro_why_report:"정비 이력서는 Garage Pro 기능이에요. 중고로 팔 때 관리 이력 증빙으로 좋아요.",
+  pro_why_cloud:"클라우드 백업은 Garage Pro 기능이에요. 폰을 바꿔도 기록을 잃지 않아요.",
+  pro_f1:"바이크 무제한",pro_f1d:"바이크마다 소모품·비용·일지를 따로 기록해요.",
+  pro_f2:"정비 이력서",pro_f2d:"기록을 한 장으로 정리해 복사·공유·PDF 저장.",
+  pro_f3:"클라우드 백업",pro_f3d:"기록을 클라우드에 저장하고 어느 폰에서든 복원 (사진은 폰에 그대로).",
+  pro_once:"1회 결제 · 평생 사용",pro_buy:"파이로 업그레이드 · {n} π",pro_paying:"결제 진행 중…",
+  pro_note:"파이 지갑으로 결제돼요. Pro 상태는 내 파이 계정에 연결됩니다.",
+  pro_welcome:"Garage Pro가 되셨어요!",pro_welcome_d:"라이더 개러지를 응원해 주셔서 감사합니다. 아래 기능이 모두 열렸어요.",
+  pro_active:"사용 중 · 내 파이 계정에 연결됨",pro_short:"바이크 무제한 · 정비 이력서 · 클라우드 백업",
+  cloud_title:"클라우드 백업",
+  cloud_note_html:"기록(바이크·소모품·비용·정비·일지)을 내 파이 계정에 연결해 서버에 저장해요. <b>사진은 올라가지 않아요</b> — 사진은 [백업 내보내기]로 보관하세요.",
+  cloud_save:"지금 클라우드에 저장",cloud_load:"클라우드에서 복원",cloud_delete:"내 클라우드 백업 삭제",
+  cloud_load_q:"클라우드에서 복원할까요?",cloud_load_note:"지금 기록이 {d}(UTC)에 저장한 클라우드 백업으로 바뀝니다. 이 폰의 사진은 그대로 남아요.",
+  t_pro_restored:"이전 결제가 마무리됐어요 · Garage Pro 사용 중",t_pro_already:"이미 Garage Pro예요",
+  t_pay_error:"결제가 완료되지 않았어요 · 다시 시도해 주세요",t_pay_pending:"결제 확인 중이에요 · 잠시 후 앱을 다시 열어 주세요",
+  t_pay_cancel:"결제를 취소했어요",t_cloud_saved:"클라우드에 저장했어요",t_cloud_big:"클라우드에 저장하기엔 기록이 너무 많아요 · 백업 내보내기를 써주세요",
+  t_cloud_fail:"클라우드 백업 실패 · 인터넷 연결을 확인해 주세요",t_cloud_none:"아직 클라우드 백업이 없어요",t_cloud_deleted:"클라우드 백업을 삭제했어요",
   pi_note_out:"로그인하지 않아도 앱의 다른 기능은 모두 쓸 수 있어요.",
 
   t_storage_full:"저장 공간이 부족해요 · 설정에서 백업해 주세요",t_odo_done:"주행거리 갱신 완료",
@@ -865,15 +919,19 @@ ko:{
 }
 };
 
-STR.en.pv_body="Rider Garage (\"the app\") helps motorcycle riders keep maintenance, cost and ride records.\nDeveloper: JayJin · Contact: {mail}\n\n1. Records stay on your device\n· Bike details, parts and service records, costs (including insurance), ride journal entries and photos are stored only in the browser on your device (localStorage and IndexedDB).\n· These records are not sent to our server or to anyone else. We cannot see them.\n· If you clear browser data or change devices, they are deleted. Please use Settings > Export backup.\n\n2. Pi Network account\n· In the Pi Browser you sign in with Pi Network. The app asks for your Pi username and the payments permission.\n· Your access token is sent to our server only to verify it with Pi Network (api.minepi.com). We do not store your username, user ID or token.\n· If paid features are offered, payments are processed by Pi Network. We keep only what is needed to confirm a purchase (payment ID, Pi user ID, item and date).\n\n3. No tracking, no ads\n· The app uses no analytics, no advertising and no third-party trackers.\n· The app loads fonts from Google Fonts and the Pi SDK from Pi Network. Like any web request, these services may see your IP address.\n\n4. Your choices\n· You can delete everything at any time with Settings > Reset everything.\n· For questions or deletion requests, email {mail}.\n\nThis policy may be updated when the app changes. Last updated: 2026-11-27 (v{ver})";
-STR.en.tm_body="By using Rider Garage (\"the app\") you agree to these terms.\n\n1. The service\n· The app is a personal record tool for motorcycle maintenance, costs and rides. Basic features are free.\n· Default maintenance intervals are general guides only. Always follow your bike's owner's manual and a qualified mechanic. You are responsible for the safety and maintenance of your vehicle.\n\n2. Your data\n· Your records are stored on your own device. You are responsible for keeping backups. We are not liable for data lost because browser data was cleared, a device was changed or lost, or for similar reasons.\n\n3. Pi Network\n· Sign-in and any payments use Pi Network. Pi Network's own terms also apply.\n· Paid features, if offered, are described in the app before you pay. Payments are made only in Pi.\n\n4. Acceptable use\n· Do not misuse the app, attack it, or try to access other people's data.\n\n5. Disclaimer\n· The app is provided \"as is\" without warranties. To the extent permitted by law, the developer is not liable for indirect or consequential damages.\n\n6. Changes and contact\n· These terms may be updated when the app changes. Contact: {mail}\n\nLast updated: 2026-11-27 (v{ver})";
-STR.ko.pv_body="라이더 개러지(이하 \"앱\")는 라이더의 바이크 정비·비용·라이딩 기록을 돕는 서비스입니다.\n운영: 제이진 · 문의: {mail}\n\n1. 기록은 내 기기에만 저장됩니다\n· 바이크 정보, 소모품·정비 기록, 비용(보험 포함), 라이딩 일지, 사진은 모두 사용자 기기의 브라우저(localStorage·IndexedDB)에만 저장됩니다.\n· 이 기록은 운영자 서버나 다른 곳으로 전송되지 않으며, 운영자도 볼 수 없습니다.\n· 브라우저 데이터를 지우거나 기기를 바꾸면 기록도 사라집니다. 설정 > 백업 내보내기를 이용해 주세요.\n\n2. 파이 네트워크 계정\n· Pi 브라우저에서는 파이 네트워크 계정으로 로그인합니다. 앱은 파이 사용자 이름(username)과 결제(payments) 권한을 요청합니다.\n· 접속 토큰은 파이 네트워크(api.minepi.com)에 확인하기 위해서만 운영자 서버로 전달되며, 사용자 이름·사용자 ID·토큰은 저장하지 않습니다.\n· 유료 기능이 제공되는 경우 결제는 파이 네트워크가 처리하며, 운영자는 구매 확인에 필요한 정보(결제 ID, 파이 사용자 ID, 상품, 날짜)만 보관합니다.\n\n3. 추적·광고 없음\n· 방문 통계, 광고, 제3자 추적 도구를 사용하지 않습니다.\n· 앱은 Google Fonts에서 글꼴을, 파이 네트워크에서 Pi SDK를 불러옵니다. 일반적인 웹 요청과 같이 이 서비스들이 접속 IP 주소를 볼 수 있습니다.\n\n4. 사용자의 선택\n· 설정 > 전체 초기화로 언제든 모든 기록을 지울 수 있습니다.\n· 문의나 삭제 요청은 {mail} 로 보내 주세요.\n\n본 방침은 서비스 변경에 따라 업데이트될 수 있습니다. 최종 수정일: 2026-11-27 (v{ver})";
-STR.ko.tm_body="라이더 개러지(이하 \"앱\")를 이용하면 아래 약관에 동의한 것으로 봅니다.\n\n1. 서비스\n· 앱은 바이크 정비·비용·라이딩을 기록하는 개인용 도구이며, 기본 기능은 무료입니다.\n· 기본 교환주기는 일반적인 참고값입니다. 반드시 차량 정비매뉴얼과 전문 정비사의 안내를 따르세요. 차량의 안전과 정비 책임은 사용자에게 있습니다.\n\n2. 사용자 데이터\n· 기록은 사용자 기기에 저장되며, 백업은 사용자가 직접 관리합니다. 브라우저 데이터 삭제, 기기 변경·분실 등으로 잃어버린 데이터에 대해 운영자는 책임지지 않습니다.\n\n3. 파이 네트워크\n· 로그인과 결제는 파이 네트워크를 이용하며, 파이 네트워크의 약관도 함께 적용됩니다.\n· 유료 기능이 제공되는 경우 결제 전에 앱 안에서 내용을 안내하며, 결제는 파이(Pi)로만 이루어집니다.\n\n4. 이용 제한\n· 앱을 악용하거나 공격하거나, 다른 사람의 데이터에 접근하려 해서는 안 됩니다.\n\n5. 면책\n· 앱은 \"있는 그대로\" 제공됩니다. 법이 허용하는 범위에서 운영자는 간접적·부수적 손해에 대해 책임지지 않습니다.\n\n6. 변경 및 문의\n· 약관은 서비스 변경에 따라 업데이트될 수 있습니다. 문의: {mail}\n\n최종 수정일: 2026-11-27 (v{ver})";
+STR.en.pv_body="Rider Garage (\"the app\") helps motorcycle riders keep maintenance, cost and ride records.\nDeveloper: JayJin · Contact: {mail}\n\n1. Records stay on your device\n· Bike details, parts and service records, costs (including insurance), ride journal entries and photos are stored only in the browser on your device (localStorage and IndexedDB).\n· These records are not sent to our server or to anyone else. We cannot see them.\n· If you clear browser data or change devices, they are deleted. Please use Settings > Export backup.\n\n2. Pi Network account\n· In the Pi Browser you sign in with Pi Network. The app asks for your Pi username and the payments permission.\n· Your access token is sent to our server only to verify it with Pi Network (api.minepi.com). We do not store your username, user ID or token.\n· Garage Pro is paid in Pi and processed by Pi Network. To confirm your purchase we keep your Pi user ID, payment ID, transaction ID, item and date on our server (Cloudflare).\n· Cloud backup (Garage Pro, optional): only when you tap it, your records without photos are stored on our server linked to your Pi user ID. You can delete them anytime in Settings > Cloud backup.\n\n3. No tracking, no ads\n· The app uses no analytics, no advertising and no third-party trackers.\n· The app loads fonts from Google Fonts and the Pi SDK from Pi Network. Like any web request, these services may see your IP address.\n\n4. Your choices\n· You can delete everything at any time with Settings > Reset everything.\n· For questions or deletion requests, email {mail}.\n\nThis policy may be updated when the app changes. Last updated: 2026-11-28 (v{ver})";
+STR.en.tm_body="By using Rider Garage (\"the app\") you agree to these terms.\n\n1. The service\n· The app is a personal record tool for motorcycle maintenance, costs and rides. Basic features are free.\n· Default maintenance intervals are general guides only. Always follow your bike's owner's manual and a qualified mechanic. You are responsible for the safety and maintenance of your vehicle.\n\n2. Your data\n· Your records are stored on your own device. You are responsible for keeping backups. We are not liable for data lost because browser data was cleared, a device was changed or lost, or for similar reasons.\n\n3. Pi Network\n· Sign-in and any payments use Pi Network. Pi Network's own terms also apply.\n· Paid features, if offered, are described in the app before you pay. Payments are made only in Pi.\n\n4. Acceptable use\n· Do not misuse the app, attack it, or try to access other people's data.\n\n5. Disclaimer\n· The app is provided \"as is\" without warranties. To the extent permitted by law, the developer is not liable for indirect or consequential damages.\n\n6. Changes and contact\n· These terms may be updated when the app changes. Contact: {mail}\n\nLast updated: 2026-11-28 (v{ver})";
+STR.ko.pv_body="라이더 개러지(이하 \"앱\")는 라이더의 바이크 정비·비용·라이딩 기록을 돕는 서비스입니다.\n운영: 제이진 · 문의: {mail}\n\n1. 기록은 내 기기에만 저장됩니다\n· 바이크 정보, 소모품·정비 기록, 비용(보험 포함), 라이딩 일지, 사진은 모두 사용자 기기의 브라우저(localStorage·IndexedDB)에만 저장됩니다.\n· 이 기록은 운영자 서버나 다른 곳으로 전송되지 않으며, 운영자도 볼 수 없습니다.\n· 브라우저 데이터를 지우거나 기기를 바꾸면 기록도 사라집니다. 설정 > 백업 내보내기를 이용해 주세요.\n\n2. 파이 네트워크 계정\n· Pi 브라우저에서는 파이 네트워크 계정으로 로그인합니다. 앱은 파이 사용자 이름(username)과 결제(payments) 권한을 요청합니다.\n· 접속 토큰은 파이 네트워크(api.minepi.com)에 확인하기 위해서만 운영자 서버로 전달되며, 사용자 이름·사용자 ID·토큰은 저장하지 않습니다.\n· Garage Pro는 파이(Pi)로 결제되며 파이 네트워크가 처리합니다. 구매 확인을 위해 파이 사용자 ID, 결제 ID, 거래 ID, 상품, 날짜를 운영자 서버(Cloudflare)에 보관합니다.\n· 클라우드 백업(Garage Pro, 선택): 사용자가 직접 누를 때만, 사진을 뺀 기록을 파이 사용자 ID에 연결해 서버에 저장합니다. 설정 > 클라우드 백업에서 언제든 삭제할 수 있습니다.\n\n3. 추적·광고 없음\n· 방문 통계, 광고, 제3자 추적 도구를 사용하지 않습니다.\n· 앱은 Google Fonts에서 글꼴을, 파이 네트워크에서 Pi SDK를 불러옵니다. 일반적인 웹 요청과 같이 이 서비스들이 접속 IP 주소를 볼 수 있습니다.\n\n4. 사용자의 선택\n· 설정 > 전체 초기화로 언제든 모든 기록을 지울 수 있습니다.\n· 문의나 삭제 요청은 {mail} 로 보내 주세요.\n\n본 방침은 서비스 변경에 따라 업데이트될 수 있습니다. 최종 수정일: 2026-11-28 (v{ver})";
+STR.ko.tm_body="라이더 개러지(이하 \"앱\")를 이용하면 아래 약관에 동의한 것으로 봅니다.\n\n1. 서비스\n· 앱은 바이크 정비·비용·라이딩을 기록하는 개인용 도구이며, 기본 기능은 무료입니다.\n· 기본 교환주기는 일반적인 참고값입니다. 반드시 차량 정비매뉴얼과 전문 정비사의 안내를 따르세요. 차량의 안전과 정비 책임은 사용자에게 있습니다.\n\n2. 사용자 데이터\n· 기록은 사용자 기기에 저장되며, 백업은 사용자가 직접 관리합니다. 브라우저 데이터 삭제, 기기 변경·분실 등으로 잃어버린 데이터에 대해 운영자는 책임지지 않습니다.\n\n3. 파이 네트워크\n· 로그인과 결제는 파이 네트워크를 이용하며, 파이 네트워크의 약관도 함께 적용됩니다.\n· 유료 기능이 제공되는 경우 결제 전에 앱 안에서 내용을 안내하며, 결제는 파이(Pi)로만 이루어집니다.\n\n4. 이용 제한\n· 앱을 악용하거나 공격하거나, 다른 사람의 데이터에 접근하려 해서는 안 됩니다.\n\n5. 면책\n· 앱은 \"있는 그대로\" 제공됩니다. 법이 허용하는 범위에서 운영자는 간접적·부수적 손해에 대해 책임지지 않습니다.\n\n6. 변경 및 문의\n· 약관은 서비스 변경에 따라 업데이트될 수 있습니다. 문의: {mail}\n\n최종 수정일: 2026-11-28 (v{ver})";
 "use strict";
-const APP_VER="1.0";
+const APP_VER="1.1";
 const KEY="rider_garage_pi_v1";
 // Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
 const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
+// Pi login + Garage Pro state (filled in by pi.js). Pro is decided by our server; the flag is only a cache.
+const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null,pro:false,paying:false,pending:null};
+const PRO_PRICE=20;
+function isPro(){return PI.pro||flag("rg_pro")==="1";}
 
 /* ---------- basic tools ---------- */
 const $=s=>document.querySelector(s);
@@ -1301,14 +1359,14 @@ function renderMaint(){
   }else{
     const h=[...b.history].sort((x,y)=>(x.date<y.date?1:(x.date>y.date?-1:(y.km||0)-(x.km||0))));
     el.innerHTML=`<div class="btn-row"><button class="btn primary" id="addHistBtn">＋ ${esc(t("add_hist"))}</button>
-        <button class="btn ghost" id="reportBtn">📄 ${esc(t("report"))}</button></div>
+        <button class="btn ghost" id="reportBtn">📄 ${esc(t("report"))}${isPro()?"":` <span class="pro-tag">PRO</span>`}</button></div>
       <div class="card" id="histCard">${h.length?h.map(x=>`<div class="hist-item" data-id="${esc(x.id)}"><span class="h-icon">${x.emoji||"🔧"}</span>
         <div class="h-main"><div class="h-name">${esc(x.item)}</div>
           <div class="h-sub">${esc(x.date)}${x.cost?" · "+esc(money(x.cost)):""}${x.memo?" · "+esc(x.memo):""}</div></div>
         <div class="h-km num">${fD(x.km)}<small>${uL()}</small></div></div>`).join("")
         :`<div class="empty" style="padding:24px"><div class="e-emoji">📋</div><p>${t("no_hist_html")}</p></div>`}</div>
       <div class="note" style="margin:10px 2px">${esc(t("hist_note"))}</div>`;
-    $("#addHistBtn").onclick=()=>openHist(null);$("#reportBtn").onclick=openReport;
+    $("#addHistBtn").onclick=()=>openHist(null);$("#reportBtn").onclick=()=>{if(!isPro()){openProSheet("report");return;}openReport();};
     el.querySelectorAll("#histCard .hist-item").forEach(r=>r.onclick=()=>openHist(r.dataset.id));
   }
 }
@@ -1659,8 +1717,8 @@ function bindBikeRows(root,after){
 }
 function renderGarage(){
   const el=$("#garageCard");
-  el.innerHTML=bikeRowsHTML()+`<button class="btn ghost block" id="addBikeBtn" style="margin-top:12px">＋ ${esc(t("add_bike"))}</button>
-    <div class="note">${esc(t("garage_note"))}</div>`;
+  el.innerHTML=bikeRowsHTML()+`<button class="btn ghost block" id="addBikeBtn" style="margin-top:12px">＋ ${esc(t("add_bike"))}${isPro()?"":` <span class="pro-tag">PRO</span>`}</button>
+    <div class="note">${esc(t(isPro()?"garage_note":"garage_note_free"))}</div>`;
   bindBikeRows(el);$("#addBikeBtn").onclick=addBike;
   $("#bikeFormTitle").textContent=t("bike_form",{n:bikeName(B())});
 }
@@ -1670,6 +1728,7 @@ function openGarage(){
   bindBikeRows($("#garageSheet"),closeSheet);$("#gClose").onclick=closeSheet;$("#gAdd").onclick=addBike;
 }
 function addBike(){
+  if(state.bikes.length>=1&&!isPro()){openProSheet("bikes");return;}
   const b=newBike("mid");state.bikes.push(b);state.activeBikeId=b.id;save();closeSheet();fillSettings();renderAll();switchTab("set");
   toast(t("t_new_bike"));
 }
@@ -1876,19 +1935,25 @@ if("serviceWorker" in navigator){
 
 
 /* ============================================================
-   Pi Network login (Pi SDK 2.0)
+   Pi Network login + Garage Pro (Pi SDK 2.0)
    - In the Pi Browser the app signs in automatically with Pi.
-   - The access token is checked on our server (/api/me → api.minepi.com/v2/me)
-     before we trust the username. Nothing about the Pi account is saved on the phone.
-   - Sandbox mode is switched on/off with the Vercel env var PI_SANDBOX=true.
+   - The access token is checked on our server (/api/me → Pi /v2/me).
+   - Garage Pro: one payment of PRO_PRICE Pi, approved/completed by our server,
+     which also keeps the "who is Pro" record. The phone only caches it.
    ============================================================ */
-const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null};
 let PI_SANDBOX=false;
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),ms))]);}
 async function postJSON(url,body){
-  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
-  let data=null;try{data=await r.json();}catch(e){}
-  return {ok:r.ok,status:r.status,data};
+  try{
+    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});
+    let data=null;try{data=await r.json();}catch(e){}
+    return {ok:r.ok,status:r.status,data:data||{}};
+  }catch(e){return {ok:false,status:0,data:{error:"network"}};}
+}
+function setPro(on){
+  PI.pro=!!on;
+  if(on)flag("rg_pro","1");else{try{localStorage.removeItem("rg_pro");}catch(e){}}
+  renderPi();renderGarage();renderMaint();
 }
 async function piBoot(){
   try{const r=await withTimeout(fetch("/api/config",{cache:"no-store"}),5000);
@@ -1905,29 +1970,119 @@ async function piLogin(silent){
   try{
     const auth=await withTimeout(Pi.authenticate(["username","payments"],onIncompletePaymentFound),silent?12000:40000);
     const v=await postJSON("/api/me",{accessToken:auth.accessToken});
-    if(!v.ok||!v.data||!v.data.username)throw new Error("verify");
+    if(!v.ok||!v.data.username)throw new Error("verify");
     PI.user={uid:v.data.uid,username:v.data.username};PI.token=auth.accessToken;
+    setPro(!!v.data.pro);
     if(!silent)toast(t("t_pi_hi",{n:PI.user.username}));
+    if(PI.pending){const pid=PI.pending;PI.pending=null;finishIncomplete(pid);}
   }catch(e){
     PI.error=(e&&e.message==="timeout")?"timeout":"fail";
     if(!silent)toast(t(PI.error==="timeout"?"t_pi_open":"t_pi_fail"));
   }
   PI.busy=false;PI.tried=true;renderPi();
 }
-/* A payment that was started earlier but not finished: let the server finish (or cancel) it */
+/* A payment started earlier but not finished: hand it to our server once we know who the user is */
 function onIncompletePaymentFound(payment){
-  try{postJSON("/api/incomplete",{paymentId:payment&&payment.identifier,txid:payment&&payment.transaction&&payment.transaction.txid}).catch(()=>{});}catch(e){}
+  if(payment&&payment.identifier){PI.pending=payment.identifier;if(PI.token){PI.pending=null;finishIncomplete(payment.identifier);}}
 }
+async function finishIncomplete(paymentId){
+  const r=await postJSON("/api/incomplete",{paymentId,accessToken:PI.token});
+  if(r.ok&&r.data.pro){setPro(true);toast(t("t_pro_restored"));}
+}
+
+/* ---------- Garage Pro purchase ---------- */
+function buyPro(){
+  if(isPro()&&PI.pro){toast(t("t_pro_already"));return;}
+  if(!PI.user){if(!PI.sdk){toast(t("t_pi_open"));return;}piLogin(false);return;}
+  if(PI.paying)return;
+  PI.paying=true;renderPi();
+  const done=msg=>{PI.paying=false;renderPi();if(msg)toast(msg);};
+  try{
+    Pi.createPayment({amount:PRO_PRICE,memo:"Rider Garage Pro (lifetime)",metadata:{product:"garage_pro"}},{
+      onReadyForServerApproval:async paymentId=>{
+        const r=await postJSON("/api/pay/approve",{paymentId,accessToken:PI.token});
+        if(!r.ok)done(t(r.data.error==="already_pro"?"t_pro_already":"t_pay_error"));
+      },
+      onReadyForServerCompletion:async paymentId=>{
+        const r=await postJSON("/api/pay/complete",{paymentId,accessToken:PI.token});
+        if(r.ok&&r.data.pro){done();setPro(true);openProWelcome();}
+        else done(t("t_pay_pending"));
+      },
+      onCancel:()=>done(t("t_pay_cancel")),
+      onError:()=>done(t("t_pay_error"))
+    });
+  }catch(e){done(t("t_pay_error"));}
+}
+function proFeaturesHTML(){
+  return `<ul class="pro-list">
+    <li><span>🏍️</span><div><b>${esc(t("pro_f1"))}</b><small>${esc(t("pro_f1d"))}</small></div></li>
+    <li><span>📄</span><div><b>${esc(t("pro_f2"))}</b><small>${esc(t("pro_f2d"))}</small></div></li>
+    <li><span>☁️</span><div><b>${esc(t("pro_f3"))}</b><small>${esc(t("pro_f3d"))}</small></div></li></ul>`;
+}
+function openProSheet(reason){
+  const lead=reason?t("pro_why_"+reason):t("pro_lead");
+  const signedIn=!!PI.user;
+  openSheet(`<h3>Garage Pro</h3>
+    <div class="note" style="margin-bottom:10px">${esc(lead)}</div>
+    ${proFeaturesHTML()}
+    <div class="pro-price"><b class="num">${PRO_PRICE} π</b><span>${esc(t("pro_once"))}</span></div>
+    <button class="btn primary block" id="proBuy" style="padding:13px" ${PI.paying?"disabled":""}>${esc(signedIn?t("pro_buy",{n:PRO_PRICE}):t("pi_login"))}</button>
+    <div class="note" style="margin-top:10px">${esc(t(signedIn?"pro_note":"pi_need_browser"))}</div>
+    <button class="btn ghost block" id="proLater" style="margin-top:10px">${esc(t("later"))}</button>`);
+  $("#proBuy").onclick=()=>{closeSheet();buyPro();};
+  $("#proLater").onclick=closeSheet;
+}
+function openProWelcome(){
+  openSheet(`<h3>🎉 ${esc(t("pro_welcome"))}</h3>
+    <div class="note" style="margin-bottom:10px">${esc(t("pro_welcome_d"))}</div>${proFeaturesHTML()}
+    <button class="btn primary block" id="pwOk" style="margin-top:6px">${esc(t("ok"))}</button>`);
+  $("#pwOk").onclick=closeSheet;
+}
+
+/* ---------- Cloud backup (Pro) — records only, photos stay on the phone ---------- */
+function openCloud(){
+  if(!isPro()){openProSheet("cloud");return;}
+  if(!PI.user){PI.sdk?piLogin(false):toast(t("t_pi_open"));return;}
+  openSheet(`<h3>☁️ ${esc(t("cloud_title"))}</h3>
+    <div class="note" style="margin-bottom:12px">${t("cloud_note_html")}</div>
+    <button class="btn primary block" id="cdSave" style="padding:13px">☁️ ${esc(t("cloud_save"))}</button>
+    <button class="btn ghost block" id="cdLoad" style="margin-top:10px">⤵️ ${esc(t("cloud_load"))}</button>
+    <button class="btn ghost block" id="cdDel" style="margin-top:10px;color:var(--crit)">${esc(t("cloud_delete"))}</button>`);
+  $("#cdSave").onclick=async()=>{
+    const r=await postJSON("/api/backup/save",{accessToken:PI.token,data:stateWithoutPhotos()});
+    if(r.ok){flag("rg_cloud_at",new Date().toISOString());closeSheet();toast(t("t_cloud_saved"));renderPi();}
+    else toast(t(r.data.error==="too_big"?"t_cloud_big":"t_cloud_fail"));
+  };
+  $("#cdLoad").onclick=async()=>{
+    const r=await postJSON("/api/backup/load",{accessToken:PI.token});
+    if(!r.ok){toast(t("t_cloud_fail"));return;}
+    if(!r.data.found){toast(t("t_cloud_none"));return;}
+    openSheet(`<h3>${esc(t("cloud_load_q"))}</h3>
+      <div class="note" style="margin-bottom:14px">${esc(t("cloud_load_note",{d:(r.data.savedAt||"").slice(0,16).replace("T"," ")}))}</div>
+      <div class="sheet-actions"><button class="btn ghost" id="clNo">${esc(t("cancel"))}</button><button class="btn primary" id="clYes">${esc(t("cloud_load"))}</button></div>`);
+    $("#clNo").onclick=closeSheet;
+    $("#clYes").onclick=async()=>{
+      try{await applyRestore({state:r.data.data});closeSheet();fillSettings();renderAll();switchTab("dash");toast(t("t_restored"));}
+      catch(e){toast(t("t_bad_format"));}
+    };
+  };
+  $("#cdDel").onclick=async()=>{
+    const r=await postJSON("/api/backup/delete",{accessToken:PI.token});
+    if(r.ok){try{localStorage.removeItem("rg_cloud_at");}catch(e){}closeSheet();toast(t("t_cloud_deleted"));renderPi();}
+    else toast(t("t_cloud_fail"));
+  };
+}
+
+/* ---------- Settings cards ---------- */
 function renderPi(){
   const chip=$("#piChip"),card=$("#piCard");
-  if(PI.user){chip.hidden=false;chip.innerHTML=`<span class="pi-dot">π</span>${esc(PI.user.username)}`;}
+  if(PI.user){chip.hidden=false;chip.innerHTML=`<span class="pi-dot">π</span>${esc(PI.user.username)}${isPro()?` <span class="pro-tag">PRO</span>`:""}`;}
   else chip.hidden=true;
   let html;
   if(PI.user){
     html=`<div class="pi-row"><span class="pi-badge">π</span><div class="pi-main">
       <div class="pi-name">@${esc(PI.user.username)}</div><div class="pi-sub">${esc(t("pi_signed"))}</div></div>
-      <span class="pill good">${esc(t("pi_verified"))}</span></div>
-      <div class="note" style="margin-top:10px">${esc(t("pi_note_in"))}</div>`;
+      <span class="pill good">${esc(t("pi_verified"))}</span></div>`;
   }else if(PI.busy){
     html=`<div class="pi-row"><span class="pi-badge">π</span><div class="pi-main">
       <div class="pi-name">${esc(t("pi_connecting"))}</div><div class="pi-sub">${esc(t("pi_wait"))}</div></div></div>`;
@@ -1940,6 +2095,24 @@ function renderPi(){
   }
   card.innerHTML=html;
   const lb=$("#piLoginBtn");if(lb)lb.onclick=()=>piLogin(false);
+
+  const pc=$("#proCard");
+  if(isPro()){
+    pc.innerHTML=`<div class="pi-row"><span class="pi-badge">★</span><div class="pi-main">
+      <div class="pi-name">Garage Pro</div><div class="pi-sub">${esc(t("pro_active"))}</div></div>
+      <span class="pill good">PRO</span></div>`;
+  }else{
+    pc.innerHTML=`<div class="pi-row"><span class="pi-badge">★</span><div class="pi-main">
+      <div class="pi-name">Garage Pro</div><div class="pi-sub">${esc(t("pro_short"))}</div></div></div>
+      <button class="btn primary block" id="proOpen" style="margin-top:12px" ${PI.paying?"disabled":""}>${esc(PI.paying?t("pro_paying"):t("pro_buy",{n:PRO_PRICE}))}</button>`;
+    $("#proOpen").onclick=()=>openProSheet(null);
+  }
+  const cb=$("#cloudBtn");
+  if(cb){
+    const at=flag("rg_cloud_at");
+    cb.innerHTML=`☁️ ${esc(t("cloud_title"))}${isPro()?(at?` <small style="color:var(--muted);font-weight:500">· ${esc(at.slice(0,10))}</small>`:""):` <span class="pro-tag">PRO</span>`}`;
+    cb.onclick=openCloud;
+  }
 }
 $("#piChip").onclick=()=>switchTab("set");
 renderPi();

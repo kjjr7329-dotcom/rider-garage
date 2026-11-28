@@ -17,8 +17,8 @@ function bindBikeRows(root,after){
 }
 function renderGarage(){
   const el=$("#garageCard");
-  el.innerHTML=bikeRowsHTML()+`<button class="btn ghost block" id="addBikeBtn" style="margin-top:12px">＋ ${esc(t("add_bike"))}</button>
-    <div class="note">${esc(t("garage_note"))}</div>`;
+  el.innerHTML=bikeRowsHTML()+`<button class="btn ghost block" id="addBikeBtn" style="margin-top:12px">＋ ${esc(t("add_bike"))}${isPro()?"":` <span class="pro-tag">PRO</span>`}</button>
+    <div class="note">${esc(t(isPro()?"garage_note":"garage_note_free"))}</div>`;
   bindBikeRows(el);$("#addBikeBtn").onclick=addBike;
   $("#bikeFormTitle").textContent=t("bike_form",{n:bikeName(B())});
 }
@@ -28,6 +28,7 @@ function openGarage(){
   bindBikeRows($("#garageSheet"),closeSheet);$("#gClose").onclick=closeSheet;$("#gAdd").onclick=addBike;
 }
 function addBike(){
+  if(state.bikes.length>=1&&!isPro()){openProSheet("bikes");return;}
   const b=newBike("mid");state.bikes.push(b);state.activeBikeId=b.id;save();closeSheet();fillSettings();renderAll();switchTab("set");
   toast(t("t_new_bike"));
 }
