@@ -135,3 +135,8 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - 블록체인 확인: 앱 지갑 GBYVZC7X2TT7WW5TOSJU3SBIZC6RO4NF3RVWCAMNTRHAYC7VUC5L56PE 로 20 Test-π 입금 (2026-11-28T11:43:33Z, tx 6833bb6c95970a9fe7b15b7dad2e5d7cc022f16be468743311e78c17f5fd0eba)
 - 파이 콘솔 체크리스트 process_transaction: true. 남은 항목 add_privacy_policy (privacy_policy_url)
 - 앱 지갑 seed는 사용자가 직접 보관 (저장소·채팅에 없음)
+
+### 다음에 이어서 할 일
+- privacy_policy_url / terms_of_service_url 은 메인넷 앱에서만 등록 가능 (테스트넷은 거절됨) → 메인넷 앱 만들 때 /privacy, /terms 등록
+- 추천 순서: A 친구 테스트 준비(한/영 안내문·의견 받는 방법) → B 영어 로고 1024×1024(GPT·제미나이용 프롬프트) → C 디자인 다듬기 → 메인넷 앱 생성·출품(마감 2027-01-06 KST 16:59)
+- 작업 방식: Claude가 GitHub(kjjr7329-dotcom/rider-garage) 직접 푸시 → Cloudflare 자동 배포. 파이 콘솔은 Pi Developers 커넥터로 Claude가 조작(변경 전 사용자 확인)
