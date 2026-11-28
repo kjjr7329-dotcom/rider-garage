@@ -96,3 +96,7 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - 휴대폰 Pi 브라우저에서 vercel 주소 열어 파이 로그인 성공(π kjjr7329 표시) 확인
 - 작은 폰에서 헤더 부제 숨김·아이디 칩 넓힘, sw 캐시 pi-v2
 - 아직 안 한 것: API key 생성(PI_NETWORK_API_KEY → Vercel), App wallet 생성, 1024×1024 영어 아이콘, Production(메인넷) 앱 — 2주차부터
+
+### 2026-11-28 — GitHub 직접 연결
+- Claude가 GitHub(kjjr7329-dotcom/rider-garage, main)에 직접 커밋·푸시 → Vercel 자동 배포. 이제 기준 파일은 GitHub 저장소 (바탕 화면 폴더는 백업)
+- 헤더 수정: 파이 아이디 칩이 잘리지 않게(flex:none), 제목 한 줄 유지, 430px 이하에선 부제·헤더 공유버튼 숨김(공유는 설정에 있음), 360px 이하 글자·아이콘 축소. sw 캐시 pi-v3

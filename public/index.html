@@ -376,10 +376,24 @@
     padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
   .w-lang button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   select{font-family:inherit}
-  /* small phones: keep the header on one line so the Pi username fits */
+  /* header: the Pi username chip never shrinks; the title stays on one line */
+  header.top .brand{min-width:0}
+  header.top .brand>div{min-width:0}
+  header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pi-chip{flex:none;max-width:170px}
+  /* small phones: hide the subtitle and the header share button (Share is also in Settings) */
   @media (max-width:430px){
     header.top .sub{display:none}
-    .pi-chip{max-width:150px;padding:6px 9px}
+    #shareBtn{display:none}
+    .pi-chip{padding:6px 9px;margin-right:4px}
+  }
+  /* very narrow screens or large phone font */
+  @media (max-width:360px){
+    header.top h1{font-size:14.5px}
+    header.top .brand{gap:7px}
+    header.top .brand .logo{width:26px;height:26px}
+    header.top .icon-btn{width:34px;height:34px}
+    .pi-chip{font-size:11.5px;padding:5px 8px}
   }
 </style>
 </head>
