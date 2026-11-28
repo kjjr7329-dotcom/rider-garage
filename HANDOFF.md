@@ -129,3 +129,9 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 
 ### 2026-11-28 (6) — Pi 브라우저 안드로이드 하단 탭 가림 수정
 - Pi 브라우저(안드로이드)가 시스템 버튼줄 밑까지 화면을 그려 하단 탭이 가려짐 → html.pi-android 클래스일 때 하단 여백 48px(--sb). 파이 로그인 성공 시 또는 UA에 PiBrowser가 있으면 적용, 기기에 기억(rg_pi_android). sw pi-v6
+
+### 2026-11-28 (7) — 첫 테스트넷 결제 성공 ✅
+- Pi 브라우저에서 Garage Pro 20 Test-π 결제 → 앱에 PRO 표시, 설정 카드 "사용 중"
+- 블록체인 확인: 앱 지갑 GBYVZC7X2TT7WW5TOSJU3SBIZC6RO4NF3RVWCAMNTRHAYC7VUC5L56PE 로 20 Test-π 입금 (2026-11-28T11:43:33Z, tx 6833bb6c95970a9fe7b15b7dad2e5d7cc022f16be468743311e78c17f5fd0eba)
+- 파이 콘솔 체크리스트 process_transaction: true. 남은 항목 add_privacy_policy (privacy_policy_url)
+- 앱 지갑 seed는 사용자가 직접 보관 (저장소·채팅에 없음)
