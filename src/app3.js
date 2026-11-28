@@ -177,7 +177,7 @@ $("#restoreBtn").onclick=()=>{
 
 /* ---------- share ---------- */
 function shareApp(){
-  const url=location.origin+"/";
+  const url=PI_SHARE_URL;
   const data={title:t("app_name"),text:t("share_text"),url};
   if(navigator.share)navigator.share(data).catch(()=>{});
   else copyText(url,t("t_link_copied"));

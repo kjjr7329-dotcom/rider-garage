@@ -1,0 +1,9 @@
+{
+  "testnet": {
+    "app_id": "6b097b3d5a2374a411c18253",
+    "slug": "rider-garage-yptp",
+    "frontend_url": "https://rider-garage.kjjr7329.workers.dev",
+    "pi_url": "https://ridergarageyptp4122.pinet.com",
+    "developers_url": "https://developers.minepi.com/devconsole/my-apps/6b097b3d5a2374a411c18253"
+  }
+}

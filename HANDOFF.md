@@ -112,3 +112,9 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - Cloudflare 대시보드가 Workers 흐름(배포 명령 npx wrangler deploy)을 기본으로 보여 줘서 Pages 대신 **Workers + 정적 파일(assets)** 로 구성
 - `wrangler.jsonc`(name rider-garage, assets ./public, run_worker_first /api/*) + `worker.js`(라우터 → functions/api 핸들러 재사용). wrangler dev로 API·헤더·정적 파일 확인
 - Workers 정적 파일은 `/privacy.html` → `/privacy`로 자동 이동(307)
+
+### 2026-11-28 (4) — Cloudflare 이전 완료 · PiNet 주소
+- 파이 콘솔 MCP(Pi Developers 커스텀 커넥터) 연결. 테스트넷 앱 id `6b097b3d5a2374a411c18253` (.pi-onboard.json)
+- update_app으로 frontend_url → https://rider-garage.kjjr7329.workers.dev, verify_app_url_ownership 성공
+- **PiNet 주소: https://ridergarageyptp4122.pinet.com** (Pi 브라우저 테스트·공유 링크용, 앱의 PI_SHARE_URL)
+- 남은 체크리스트: add_privacy_policy(메인넷에서 privacy_policy_url=/privacy), create_wallet, process_transaction

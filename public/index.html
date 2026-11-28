@@ -872,6 +872,8 @@ STR.ko.tm_body="라이더 개러지(이하 \"앱\")를 이용하면 아래 약�
 "use strict";
 const APP_VER="1.0";
 const KEY="rider_garage_pi_v1";
+// Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
+const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
 
 /* ---------- basic tools ---------- */
 const $=s=>document.querySelector(s);
@@ -1817,7 +1819,7 @@ $("#restoreBtn").onclick=()=>{
 
 /* ---------- share ---------- */
 function shareApp(){
-  const url=location.origin+"/";
+  const url=PI_SHARE_URL;
   const data={title:t("app_name"),text:t("share_text"),url};
   if(navigator.share)navigator.share(data).catch(()=>{});
   else copyText(url,t("t_link_copied"));

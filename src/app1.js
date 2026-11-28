@@ -1,6 +1,8 @@
 "use strict";
 const APP_VER="1.0";
 const KEY="rider_garage_pi_v1";
+// Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
+const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
 
 /* ---------- basic tools ---------- */
 const $=s=>document.querySelector(s);
