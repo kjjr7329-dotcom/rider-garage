@@ -107,3 +107,8 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - `functions/api/{config,me,incomplete}.js` + `lib/pi.js` + `public/_headers` 추가, wrangler pages dev로 동작 확인. `api/`·`vercel.json`은 이전 완료 후 삭제 예정
 - **가격 확정: Garage Pro = 20 Pi, 1회 결제 · 평생 사용** (무료: 바이크 1대 + 기본 기능 / Pro: 바이크 여러 대 · 정비 이력서 · 클라우드 백업(기록만, 사진 제외))
 - 다음: 사용자 Cloudflare 가입·GitHub 연결 → pages.dev 주소로 파이 콘솔 Public URL 변경·재확인 → Pi 브라우저 로그인 재확인 → 결제 기능
+
+### 2026-11-28 (3) — Cloudflare는 Workers 방식으로
+- Cloudflare 대시보드가 Workers 흐름(배포 명령 npx wrangler deploy)을 기본으로 보여 줘서 Pages 대신 **Workers + 정적 파일(assets)** 로 구성
+- `wrangler.jsonc`(name rider-garage, assets ./public, run_worker_first /api/*) + `worker.js`(라우터 → functions/api 핸들러 재사용). wrangler dev로 API·헤더·정적 파일 확인
+- Workers 정적 파일은 `/privacy.html` → `/privacy`로 자동 이동(307)

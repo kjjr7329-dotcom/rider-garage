@@ -27,19 +27,18 @@ rider-garage-pi/
 - 개인정보 처리방침·이용약관을 파이 기준으로 새로 작성 (앱 안 + 별도 웹페이지)
 - 한국어판 백업 파일도 그대로 불러올 수 있음
 
-## 호스팅: Cloudflare Pages (무료 · 상업 이용 가능)
-Vercel 무료(Hobby)는 비상업용이라, 파이 결제(Garage Pro)를 넣기 전에 Cloudflare Pages로 옮깁니다.
-- 앱 화면: `public/` 폴더 그대로 배포 (빌드 없음)
-- 서버 기능: `functions/api/*.js` (Cloudflare Pages Functions) — 공통 도구는 `lib/pi.js`
-- 헤더 설정: `public/_headers`
+## 호스팅: Cloudflare Workers (무료 · 상업 이용 가능)
+Vercel 무료(Hobby)는 비상업용이라, 파이 결제(Garage Pro)를 넣기 전에 Cloudflare로 옮깁니다.
+- 설정 파일: `wrangler.jsonc` (앱 화면 = `public/` 폴더, 서버 = `worker.js`)
+- `/api/*` 요청은 `worker.js`가 `functions/api/*.js`로 연결, 나머지는 `public/` 파일 그대로
+- 헤더 설정: `public/_headers` · 개인정보 처리방침 주소: `/privacy` · 약관: `/terms`
 - `api/` 폴더와 `vercel.json`은 이전 완료 전까지 Vercel용으로 남겨 둠
 
-### Cloudflare 연결 순서 (1회)
-1. dash.cloudflare.com 가입 → **Workers & Pages → Create → Pages → Connect to Git**
-2. GitHub `kjjr7329-dotcom/rider-garage` 선택
-3. 빌드 설정: Framework preset **None**, Build command **비움**, Build output directory **`public`**
-4. Save and Deploy → 주소 예: `https://rider-garage.pages.dev`
-5. 파이 콘솔 → My apps → Rider Garage → Settings → Public URL을 새 주소로 바꾸고 도메인 다시 확인
+### Cloudflare 연결 (1회)
+1. dash.cloudflare.com → Workers & Pages → Create → GitHub `kjjr7329-dotcom/rider-garage` 선택
+2. Project name `rider-garage`, Build command **비움**, Deploy command `npx wrangler deploy` (기본값 그대로) → Deploy
+3. 주소 예: `https://rider-garage.<계정이름>.workers.dev`
+4. 파이 콘솔 → My apps → Rider Garage → Settings → Public URL을 새 주소로 바꾸고 도메인 다시 확인
 
 ## 환경변수 (Cloudflare → Pages 프로젝트 → Settings → Variables and Secrets)
 | 이름 | 종류 | 값 | 언제 |
