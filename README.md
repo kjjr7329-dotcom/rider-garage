@@ -4,19 +4,20 @@
 
 ## 폴더 구성
 ```
-rider-garage-pi/
-├─ public/            ← 사용자에게 보이는 앱 (Vercel이 그대로 올림)
+rider-garage/
+├─ public/            ← 사용자에게 보이는 앱 (Cloudflare가 그대로 올림)
 │  ├─ index.html      ← 앱 본체 (src/에서 자동 생성)
-│  ├─ privacy.html    ← 개인정보 처리방침 (영어+한국어, 파이 포털에 이 주소 입력)
-│  ├─ terms.html      ← 이용약관 (영어+한국어)
+│  ├─ privacy.html    ← 개인정보 처리방침 (/privacy)
+│  ├─ terms.html      ← 이용약관 (/terms)
+│  ├─ _headers        ← 보안·캐시 헤더
+│  ├─ validation-key.txt ← 파이 도메인 확인 키
 │  ├─ sw.js, manifest.webmanifest, favicon.ico, icons/
-├─ api/               ← Vercel 서버 함수
-│  ├─ config.js       ← 샌드박스 여부 알려줌
-│  ├─ me.js           ← 파이 로그인 토큰을 파이 서버에 확인
-│  ├─ incomplete.js   ← 끝나지 않은 결제 정리
-│  └─ _pi.js          ← 공통 도구
-├─ src/               ← 수정용 원본 (Claude가 고침 → python3 src/build.py)
-├─ package.json, vercel.json
+├─ worker.js          ← Cloudflare 서버 입구 (/api/* → functions/api)
+├─ functions/api/     ← 서버 기능 (config, me, incomplete …)
+├─ lib/pi.js          ← 파이 서버 공통 도구
+├─ src/               ← 수정용 원본 (python3 src/build.py 로 public/index.html 생성)
+├─ wrangler.jsonc     ← Cloudflare 설정
+└─ .pi-onboard.json   ← 파이 앱 정보 (비밀 값 없음)
 ```
 
 ## 이번 버전에서 바뀐 것 (한국어판 대비)
@@ -32,7 +33,6 @@ Vercel 무료(Hobby)는 비상업용이라, 파이 결제(Garage Pro)를 넣기 
 - 설정 파일: `wrangler.jsonc` (앱 화면 = `public/` 폴더, 서버 = `worker.js`)
 - `/api/*` 요청은 `worker.js`가 `functions/api/*.js`로 연결, 나머지는 `public/` 파일 그대로
 - 헤더 설정: `public/_headers` · 개인정보 처리방침 주소: `/privacy` · 약관: `/terms`
-- `api/` 폴더와 `vercel.json`은 이전 완료 전까지 Vercel용으로 남겨 둠
 
 ### Cloudflare 연결 (1회)
 1. dash.cloudflare.com → Workers & Pages → Create → GitHub `kjjr7329-dotcom/rider-garage` 선택
