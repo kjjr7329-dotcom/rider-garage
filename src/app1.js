@@ -7,6 +7,10 @@ const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
 const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null,pro:false,paying:false,pending:null};
 const PRO_PRICE=20;
 function isPro(){return PI.pro||flag("rg_pro")==="1";}
+// Pi Browser on Android: keep the bottom tabs above the system button bar
+const IS_ANDROID=/Android/i.test(navigator.userAgent||"");
+function markPiAndroid(){if(IS_ANDROID){document.documentElement.classList.add("pi-android");flag("rg_pi_android","1");}}
+if(IS_ANDROID&&(/PiBrowser/i.test(navigator.userAgent||"")||flag("rg_pi_android")==="1"))document.documentElement.classList.add("pi-android");
 
 /* ---------- basic tools ---------- */
 const $=s=>document.querySelector(s);

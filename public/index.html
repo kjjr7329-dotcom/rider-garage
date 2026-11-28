@@ -27,7 +27,7 @@
 <style>
   :root{
     color-scheme:light dark;
-    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:var(--sb);
     /* 기본 테마: 밝은 테마 */
     --bg:#f3f2ef; --surface:#ffffff; --surface-2:#eceae6; --surface-3:#f7f6f3;
     --text:#1a1c1e; --muted:#555b63; --faint:#8b9199;
@@ -77,7 +77,7 @@
     background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;font-size:16px}
   .icon-btn:active{transform:scale(.94)}
 
-  main{flex:1;padding:16px 16px calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 20px)}
+  main{flex:1;padding:16px 16px calc(var(--nav-h) + var(--sb) + 20px)}
   section.screen[hidden]{display:none}
   .screen-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;margin:4px 2px 12px}
 
@@ -177,7 +177,7 @@
   nav.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:480px;margin:0 auto;
     background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);
     border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);
-    padding-bottom:env(safe-area-inset-bottom,0px)}
+    padding-bottom:var(--sb)}
   nav.tabbar button{border:none;background:transparent;padding:9px 0 8px;cursor:pointer;font-family:inherit;
     display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);height:var(--nav-h)}
   nav.tabbar button .ti{font-size:20px;line-height:1;transition:transform .12s}
@@ -185,7 +185,7 @@
   nav.tabbar button.on{color:var(--accent)}
   nav.tabbar button.on .ti{transform:translateY(-1px) scale(1.06)}
 
-  .fab{position:fixed;right:calc(50% - 240px + 18px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);
+  .fab{position:fixed;right:calc(50% - 240px + 18px);bottom:calc(var(--nav-h) + var(--sb) + 16px);
     z-index:25;width:54px;height:54px;border-radius:17px;border:none;background:var(--accent);color:var(--on-accent);
     font-size:26px;box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 45%,transparent);cursor:pointer;display:grid;place-items:center}
   @media (max-width:520px){.fab{right:18px}}
@@ -195,7 +195,7 @@
   .sheet-wrap.open{display:block}
   .sheet-wrap .backdrop{position:absolute;inset:0;background:rgba(10,10,12,.5)}
   .sheet{position:absolute;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:var(--surface);
-    border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));
+    border-radius:20px 20px 0 0;padding:18px 18px calc(20px + var(--sb));
     max-height:90vh;overflow-y:auto;box-shadow:0 -8px 30px rgba(0,0,0,.25);animation:slideup .24s ease}
   @keyframes slideup{from{transform:translateY(20px);opacity:.4}to{transform:translateY(0);opacity:1}}
   .sheet .grip{width:38px;height:4px;border-radius:999px;background:var(--border-2);margin:0 auto 14px}
@@ -210,7 +210,7 @@
   .note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:4px}
   .preview{background:var(--surface-3);border:1px solid var(--border);border-radius:12px;padding:13px;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:230px;overflow:auto}
 
-  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 28px);
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + var(--sb) + 28px);
     background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:80;
     opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:var(--shadow)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
@@ -234,7 +234,7 @@
 
   /* onboarding welcome */
   .welcome{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column;
-    padding:calc(env(safe-area-inset-top,0px) + 8px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);overflow-y:auto}
+    padding:calc(env(safe-area-inset-top,0px) + 8px) 22px calc(var(--sb) + 22px);overflow-y:auto}
   .welcome .wrap{max-width:440px;margin:auto;width:100%;text-align:center}
   .welcome .w-logo{width:88px;height:88px;border-radius:22px;object-fit:cover;background:#0d0f12;margin:8px auto 18px;
     box-shadow:0 8px 26px rgba(0,0,0,.35)}
@@ -319,7 +319,7 @@
   .viewer .v-close{top:calc(env(safe-area-inset-top,0px) + 14px);right:14px}
   .viewer .v-prev{left:10px;top:50%;transform:translateY(-50%)}
   .viewer .v-next{right:10px;top:50%;transform:translateY(-50%)}
-  .viewer .v-count{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);color:#fff;
+  .viewer .v-count{position:absolute;bottom:calc(var(--sb) + 18px);left:50%;transform:translateX(-50%);color:#fff;
     font-size:14px;font-weight:600;background:rgba(0,0,0,.55);padding:4px 13px;border-radius:999px}
 
   .chk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px}
@@ -359,6 +359,12 @@
 
   .log-sum{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:0 2px 12px}
   .log-sum b{color:var(--text);font-weight:700}
+
+  /* bottom safe space: phone home bar / Android system buttons.
+     Pi Browser on Android draws the page under the system button bar, so we reserve room there. */
+  :root{--sb:env(safe-area-inset-bottom,0px)}
+  html.pi-android{--sb:max(env(safe-area-inset-bottom,0px),48px)}
+  html.pi-android nav.tabbar{box-shadow:0 -1px 0 var(--border)}
 
   /* ---- Pi edition additions ---- */
   .pi-chip{border:1px solid var(--border-2);background:var(--surface);color:var(--text);border-radius:999px;
@@ -932,6 +938,10 @@ const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
 const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null,pro:false,paying:false,pending:null};
 const PRO_PRICE=20;
 function isPro(){return PI.pro||flag("rg_pro")==="1";}
+// Pi Browser on Android: keep the bottom tabs above the system button bar
+const IS_ANDROID=/Android/i.test(navigator.userAgent||"");
+function markPiAndroid(){if(IS_ANDROID){document.documentElement.classList.add("pi-android");flag("rg_pi_android","1");}}
+if(IS_ANDROID&&(/PiBrowser/i.test(navigator.userAgent||"")||flag("rg_pi_android")==="1"))document.documentElement.classList.add("pi-android");
 
 /* ---------- basic tools ---------- */
 const $=s=>document.querySelector(s);
@@ -1972,6 +1982,7 @@ async function piLogin(silent){
     const v=await postJSON("/api/me",{accessToken:auth.accessToken});
     if(!v.ok||!v.data.username)throw new Error("verify");
     PI.user={uid:v.data.uid,username:v.data.username};PI.token=auth.accessToken;
+    markPiAndroid(); // signing in with Pi means we are inside the Pi Browser
     setPro(!!v.data.pro);
     if(!silent)toast(t("t_pi_hi",{n:PI.user.username}));
     if(PI.pending){const pid=PI.pending;PI.pending=null;finishIncomplete(pid);}

@@ -1,4 +1,10 @@
 
+  /* bottom safe space: phone home bar / Android system buttons.
+     Pi Browser on Android draws the page under the system button bar, so we reserve room there. */
+  :root{--sb:env(safe-area-inset-bottom,0px)}
+  html.pi-android{--sb:max(env(safe-area-inset-bottom,0px),48px)}
+  html.pi-android nav.tabbar{box-shadow:0 -1px 0 var(--border)}
+
   /* ---- Pi edition additions ---- */
   .pi-chip{border:1px solid var(--border-2);background:var(--surface);color:var(--text);border-radius:999px;
     padding:6px 10px;font-size:12px;font-weight:700;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;

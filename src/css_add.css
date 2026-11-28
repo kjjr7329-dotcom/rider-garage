@@ -67,7 +67,7 @@
   .viewer .v-close{top:calc(env(safe-area-inset-top,0px) + 14px);right:14px}
   .viewer .v-prev{left:10px;top:50%;transform:translateY(-50%)}
   .viewer .v-next{right:10px;top:50%;transform:translateY(-50%)}
-  .viewer .v-count{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);color:#fff;
+  .viewer .v-count{position:absolute;bottom:calc(var(--sb) + 18px);left:50%;transform:translateX(-50%);color:#fff;
     font-size:14px;font-weight:600;background:rgba(0,0,0,.55);padding:4px 13px;border-radius:999px}
 
   .chk{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px}

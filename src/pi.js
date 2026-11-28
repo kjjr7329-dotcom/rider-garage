@@ -37,6 +37,7 @@ async function piLogin(silent){
     const v=await postJSON("/api/me",{accessToken:auth.accessToken});
     if(!v.ok||!v.data.username)throw new Error("verify");
     PI.user={uid:v.data.uid,username:v.data.username};PI.token=auth.accessToken;
+    markPiAndroid(); // signing in with Pi means we are inside the Pi Browser
     setPro(!!v.data.pro);
     if(!silent)toast(t("t_pi_hi",{n:PI.user.username}));
     if(PI.pending){const pid=PI.pending;PI.pending=null;finishIncomplete(pid);}
