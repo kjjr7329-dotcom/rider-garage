@@ -100,3 +100,10 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 ### 2026-11-28 — GitHub 직접 연결
 - Claude가 GitHub(kjjr7329-dotcom/rider-garage, main)에 직접 커밋·푸시 → Vercel 자동 배포. 이제 기준 파일은 GitHub 저장소 (바탕 화면 폴더는 백업)
 - 헤더 수정: 파이 아이디 칩이 잘리지 않게(flex:none), 제목 한 줄 유지, 430px 이하에선 부제·헤더 공유버튼 숨김(공유는 설정에 있음), 360px 이하 글자·아이콘 축소. sw 캐시 pi-v3
+
+### 2026-11-28 (2) — 호스팅 이전 결정 · 가격 확정
+- Vercel Hobby는 비상업용 → 파이 결제 판매는 상업 이용이라 **Cloudflare Pages(무료, 상업 이용 제한 없음)로 이전** 결정 (Netlify 무료는 배포 1회 15크레딧/월 300 → 잦은 배포 시 사이트 정지 위험이라 제외)
+- Cloudflare 무료: 정적 파일 무제한, Functions 100,000요청/일, Workers KV 1GB·쓰기 1,000/일 → Upstash 대신 KV로 Pro 구매 기록·클라우드 백업 저장 예정
+- `functions/api/{config,me,incomplete}.js` + `lib/pi.js` + `public/_headers` 추가, wrangler pages dev로 동작 확인. `api/`·`vercel.json`은 이전 완료 후 삭제 예정
+- **가격 확정: Garage Pro = 20 Pi, 1회 결제 · 평생 사용** (무료: 바이크 1대 + 기본 기능 / Pro: 바이크 여러 대 · 정비 이력서 · 클라우드 백업(기록만, 사진 제외))
+- 다음: 사용자 Cloudflare 가입·GitHub 연결 → pages.dev 주소로 파이 콘솔 Public URL 변경·재확인 → Pi 브라우저 로그인 재확인 → 결제 기능

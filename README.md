@@ -27,25 +27,30 @@ rider-garage-pi/
 - 개인정보 처리방침·이용약관을 파이 기준으로 새로 작성 (앱 안 + 별도 웹페이지)
 - 한국어판 백업 파일도 그대로 불러올 수 있음
 
-## Vercel 배포 (saja300 때와 같은 방식)
-1. GitHub에서 새 저장소 `rider-garage` 생성 (Public) → 이 폴더 안의 내용을 **폴더 구조 그대로** 업로드
-2. Vercel → **Add New → Project** → `rider-garage` 저장소 Import
-3. Framework Preset: **Other** 그대로, 다른 설정은 건드리지 말고 **Deploy**
-4. 주소 예: `https://rider-garage.vercel.app` (이름이 "pi"로 시작하면 안 됨)
+## 호스팅: Cloudflare Pages (무료 · 상업 이용 가능)
+Vercel 무료(Hobby)는 비상업용이라, 파이 결제(Garage Pro)를 넣기 전에 Cloudflare Pages로 옮깁니다.
+- 앱 화면: `public/` 폴더 그대로 배포 (빌드 없음)
+- 서버 기능: `functions/api/*.js` (Cloudflare Pages Functions) — 공통 도구는 `lib/pi.js`
+- 헤더 설정: `public/_headers`
+- `api/` 폴더와 `vercel.json`은 이전 완료 전까지 Vercel용으로 남겨 둠
 
-## 환경변수 (Vercel → 프로젝트 → Settings → Environment Variables)
-| 이름 | 값 | 언제 |
-|---|---|---|
-| `PI_NETWORK_API_KEY` | 개발자 콘솔 settings 페이지에서 만든 API 키 | 2주차 (직접 붙여넣기, 채팅·코드에 절대 올리지 마세요) |
-| `PI_SANDBOX` | 넣지 않음(=false) | 내 PC에서 샌드박스(localhost)로 테스트할 때만 `true` |
+### Cloudflare 연결 순서 (1회)
+1. dash.cloudflare.com 가입 → **Workers & Pages → Create → Pages → Connect to Git**
+2. GitHub `kjjr7329-dotcom/rider-garage` 선택
+3. 빌드 설정: Framework preset **None**, Build command **비움**, Build output directory **`public`**
+4. Save and Deploy → 주소 예: `https://rider-garage.pages.dev`
+5. 파이 콘솔 → My apps → Rider Garage → Settings → Public URL을 새 주소로 바꾸고 도메인 다시 확인
 
-※ 파이 공식 안내: 샌드박스는 localhost(내 PC)에서만 열립니다. Vercel에 올린 앱은 도메인 확인 후 받는
-`https://○○.pinet.com` 주소를 **Pi 브라우저**에서 열어 테스트합니다. 그래서 Vercel에는 PI_SANDBOX를 넣지 않습니다.
+## 환경변수 (Cloudflare → Pages 프로젝트 → Settings → Variables and Secrets)
+| 이름 | 종류 | 값 | 언제 |
+|---|---|---|---|
+| `PI_NETWORK_API_KEY` | Secret | 파이 콘솔 Settings에서 만든 API 키 | 결제 기능 때 (직접 붙여넣기, 채팅·코드에 절대 올리지 마세요) |
+| `PI_SANDBOX` | Text | 넣지 않음 | 내 PC 샌드박스 테스트 때만 `true` |
 
-환경변수를 바꾼 뒤에는 **Deployments → 맨 위 ⋯ → Redeploy** 해야 적용됩니다.
+※ 파이 공식 안내: 샌드박스는 localhost(내 PC)에서만 열립니다. 배포된 앱은 Pi 브라우저에서 주소를 열어 테스트합니다.
 
 ## 도메인 확인 (validation-key.txt)
 개발자 포털에서 보여주는 값을 `public/validation-key.txt` 파일로 만들어 올린 뒤 "Verify domain".
 
 ## 업데이트할 때
-`public/sw.js` 맨 위 `rider-garage-pi-v1` 숫자를 올려야 사용자 폰이 새 버전을 받습니다.
+`public/sw.js` 맨 위 `rider-garage-pi-vN` 숫자를 올려야 사용자 폰이 새 버전을 받습니다.

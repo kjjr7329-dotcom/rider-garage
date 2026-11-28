@@ -1,0 +1,6 @@
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://*.pinet.com https://*.minepi.com
+/sw.js
+  Cache-Control: no-cache
+/validation-key.txt
+  Content-Type: text/plain; charset=utf-8
