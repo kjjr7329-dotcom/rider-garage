@@ -162,3 +162,8 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - update_app: frontend_url https://rider-garage-mainnet.kjjr7329.workers.dev, privacy /privacy, terms /terms → verify 성공
 - **메인넷 PiNet 주소: https://ridergaragerekn9867.pinet.com** (wrangler env.mainnet PI_SHARE_URL)
 - 남은 것: 리스팅(짧은 설명·카테고리·언어·로고·스크린샷·심사 제출), 메인넷 앱 지갑·API 키, 해커톤 출품(데모 영상)
+
+### 2026-11-30 (5) — 메인넷 리스팅 준비
+- 메인넷: 짧은 설명 "Bike maintenance & ride log", 카테고리 Lifestyle, 언어 English, 로고 업로드(사용자, brand/rider-garage-logo-1024-listing.png = 안전 여백 86%), 결제 받는 지갑 = 사용자 개인 지갑(앱당 10,000 Pi 한도), 메인넷 API 키 Secret 등록 → /api/config serverReady true
+- brand/screenshots: 영어 1082x1922 스크린샷 7장(환영·홈·소모품·비용·출발 전 점검·일지·Garage Pro)
+- 다음: 리스팅 페이지에 스크린샷 업로드·심사 제출, 데모 영상(3분 이내, 유튜브 공개), 해커톤 출품
