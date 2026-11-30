@@ -1,6 +1,6 @@
 /* Rider Garage (Pi edition) · offline cache
    배포할 때마다 아래 CACHE 숫자만 올리면 사용자 폰이 새 버전을 받습니다. (pi-v1 -> pi-v2) */
-const CACHE = "rider-garage-pi-v7";
+const CACHE = "rider-garage-pi-v8";
 const ASSETS = ["/", "/manifest.webmanifest", "/favicon.ico",
   "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-180.png", "/icons/favicon-32.png"];
 
