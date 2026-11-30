@@ -156,3 +156,9 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - worker: /validation-key.txt를 env.VALIDATION_KEY로 응답(메인넷), 없으면 테스트넷은 public 파일, 메인넷은 404
 - /api/config에 network·shareUrl 추가, 앱 공유 링크는 서버 설정값 사용
 - 다음: 사용자가 Cloudflare에 두 번째 Worker 생성(같은 저장소, deploy command `npx wrangler deploy --env mainnet`) → update_app frontend_url → 확인 키를 Cloudflare 변수 VALIDATION_KEY에 → verify → 리스팅(로고·카테고리·짧은 설명·개인정보/약관 URL·스크린샷), 메인넷 지갑·API 키
+
+### 2026-11-30 (4) — 메인넷 도메인 확인 완료
+- 메인넷 Worker rider-garage-mainnet 배포(사용자), VALIDATION_KEY는 Cloudflare Secret으로 사용자가 입력
+- update_app: frontend_url https://rider-garage-mainnet.kjjr7329.workers.dev, privacy /privacy, terms /terms → verify 성공
+- **메인넷 PiNet 주소: https://ridergaragerekn9867.pinet.com** (wrangler env.mainnet PI_SHARE_URL)
+- 남은 것: 리스팅(짧은 설명·카테고리·언어·로고·스크린샷·심사 제출), 메인넷 앱 지갑·API 키, 해커톤 출품(데모 영상)

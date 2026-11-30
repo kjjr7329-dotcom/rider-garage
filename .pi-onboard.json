@@ -10,8 +10,9 @@
     "app_id": "6b0d3707e0ae78904aa31e9f",
     "slug": "rider-garage-rekn",
     "testnet_app_id": "6b097b3d5a2374a411c18253",
-    "frontend_url": "https://rider-garage-mainnet.kjjr7329.workers.dev (planned)",
+    "frontend_url": "https://rider-garage-mainnet.kjjr7329.workers.dev",
     "developers_url": "https://developers.minepi.com/devconsole/my-apps/6b0d3707e0ae78904aa31e9f",
-    "listing_url": "https://developers.minepi.com/devconsole/my-apps/6b0d3707e0ae78904aa31e9f/listing"
+    "listing_url": "https://developers.minepi.com/devconsole/my-apps/6b0d3707e0ae78904aa31e9f/listing",
+    "pi_url": "https://ridergaragerekn9867.pinet.com"
   }
 }

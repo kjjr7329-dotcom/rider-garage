@@ -27,7 +27,7 @@
       "kv_namespaces": [{ "binding": "RG_KV" }],
       "vars": {
         "PI_NETWORK": "mainnet",
-        "PI_SHARE_URL": ""
+        "PI_SHARE_URL": "https://ridergaragerekn9867.pinet.com"
       },
       "observability": { "enabled": true }
     }
