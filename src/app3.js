@@ -206,6 +206,35 @@ function openDoc(kind){
   $("#docOk").onclick=closeSheet;
 }
 $("#privacyBtn").onclick=()=>openDoc("privacy");
+
+/* ---------- feedback (for testers) — sent by the user's own email app, or copied to paste anywhere ---------- */
+const FB_MOODS=[["5","😍"],["4","🙂"],["3","😐"],["2","🙁"]];
+function feedbackText(mood,good,hard){
+  const info=[`v${APP_VER}`,LANG,UNIT,CUR,IS_ANDROID?"Android":(/iPhone|iPad/i.test(navigator.userAgent)?"iOS":"other"),
+    PI.user?"Pi login":"no Pi login",isPro()?"Pro":"Free",t("fb_bikes",{n:state.bikes.length}),state.isExample?"sample":"own data"].join(" · ");
+  const face=mood?FB_MOODS.find(m=>m[0]===mood)[1]:"-";
+  return `[${t("fb_subject")}]\n${t("fb_mood")}: ${face}\n\n${t("fb_good")}\n${good||"-"}\n\n${t("fb_hard")}\n${hard||"-"}\n\n— ${info}`;
+}
+function openFeedback(){
+  let mood="";
+  openSheet(`<h3>💬 ${esc(t("fb_title"))}</h3>
+    <div class="note" style="margin-bottom:12px">${esc(t("fb_lead"))}</div>
+    <div class="field"><label>${esc(t("fb_mood"))}</label><div class="chips" id="fbMood">${FB_MOODS.map(([v,e])=>`<button type="button" data-v="${v}" style="font-size:22px;padding:6px 14px">${e}</button>`).join("")}</div></div>
+    <div class="field"><label for="fbGood">${esc(t("fb_good"))}</label><textarea id="fbGood" style="min-height:70px" placeholder="${esc(t("fb_good_ph"))}"></textarea></div>
+    <div class="field"><label for="fbHard">${esc(t("fb_hard"))}</label><textarea id="fbHard" style="min-height:70px" placeholder="${esc(t("fb_hard_ph"))}"></textarea></div>
+    <div class="note" style="margin:-4px 0 12px">${esc(t("fb_info"))}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="fbCopy">📋 ${esc(t("fb_copy"))}</button><button class="btn primary" id="fbMail">📧 ${esc(t("fb_mail"))}</button></div>`);
+  $$("#fbMood button").forEach(x=>x.onclick=()=>{mood=x.dataset.v;$$("#fbMood button").forEach(y=>y.classList.toggle("on",y===x));});
+  const text=()=>feedbackText(mood,$("#fbGood").value.trim(),$("#fbHard").value.trim());
+  const empty=()=>!mood&&!$("#fbGood").value.trim()&&!$("#fbHard").value.trim();
+  $("#fbCopy").onclick=()=>{if(empty()){toast(t("t_fb_empty"));return;}copyText(text(),t("t_fb_copied"));};
+  $("#fbMail").onclick=()=>{if(empty()){toast(t("t_fb_empty"));return;}
+    // the address is the developer contact already shown in Settings > About
+    const to=$("#contactLink").getAttribute("href");
+    const href=to+"?subject="+encodeURIComponent(t("fb_subject")+" v"+APP_VER)+"&body="+encodeURIComponent(text());
+    copyText(text(),t("t_fb_mail"));setTimeout(()=>{location.href=href;},300);};
+}
+$("#feedbackBtn").onclick=openFeedback;
 $("#termsBtn").onclick=()=>openDoc("terms");
 
 /* ---------- onboarding ---------- */

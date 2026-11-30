@@ -52,3 +52,5 @@
   .pro-price{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 12px}
   .pro-price b{font-size:28px;color:var(--accent)}
   .pro-price span{color:var(--muted);font-size:13px}
+
+  .fb-dash{margin-top:18px;color:var(--muted);font-weight:600}

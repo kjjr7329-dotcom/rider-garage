@@ -7,7 +7,7 @@ S = os.path.dirname(os.path.abspath(__file__)) + "/"
 P = S + "../public/"
 r = lambda n: open(S + n, encoding="utf-8").read()
 
-APP_VER = "1.1"
+APP_VER = "1.2"
 MAIL = "kjjr7329@gmail.com"
 docs = json.loads(r("docs.json"))
 

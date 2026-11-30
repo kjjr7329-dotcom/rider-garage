@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER="1.1";
+const APP_VER="1.2";
 const KEY="rider_garage_pi_v1";
 // Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
 const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
@@ -355,7 +355,9 @@ function renderDash(){
           ${last.place?`<div class="r-place">📍 ${esc(last.place)}</div>`:""}</div></div>`
       :`<div class="card empty" style="padding:22px"><p style="margin:0">${esc(t("no_logs_dash"))}</p></div>`;
   }
+  html+=`<button class="btn ghost block fb-dash" id="fbDash">💬 ${esc(t("fb_dash"))}</button>`;
   const el=$("#dashBody");el.innerHTML=html;hydrate(el);
+  $("#fbDash").onclick=()=>openFeedback();
   if(hasBike){
     $("#heroOdoBtn").onclick=openOdo;$("#garageBtn").onclick=openGarage;
     $("#goParts").onclick=()=>goMaint("parts");$("#goLogs").onclick=()=>switchTab("log");
