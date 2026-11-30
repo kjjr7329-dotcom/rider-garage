@@ -1,4 +1,8 @@
 // Cloudflare Workers settings for Rider Garage (Pi edition)
+// Two separate Workers are built from this same code:
+//   rider-garage          → Pi Testnet app  (deploy command: npx wrangler deploy)
+//   rider-garage-mainnet  → Pi Mainnet app  (deploy command: npx wrangler deploy --env mainnet)
+// Each has its own API key secret, its own KV storage and its own domain-validation key.
 {
   "name": "rider-garage",
   "main": "worker.js",
@@ -7,8 +11,25 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/validation-key.txt"]
   },
   "kv_namespaces": [{ "binding": "RG_KV" }],
-  "observability": { "enabled": true }
+  "vars": {
+    "PI_NETWORK": "testnet",
+    "PI_SHARE_URL": "https://ridergarageyptp4122.pinet.com"
+  },
+  "observability": { "enabled": true },
+
+  "env": {
+    "mainnet": {
+      "name": "rider-garage-mainnet",
+      "workers_dev": true,
+      "kv_namespaces": [{ "binding": "RG_KV" }],
+      "vars": {
+        "PI_NETWORK": "mainnet",
+        "PI_SHARE_URL": ""
+      },
+      "observability": { "enabled": true }
+    }
+  }
 }

@@ -2,7 +2,7 @@
 const APP_VER="1.2";
 const KEY="rider_garage_pi_v1";
 // Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
-const PI_SHARE_URL="https://ridergarageyptp4122.pinet.com";
+let PI_SHARE_URL=""; // set from /api/config (testnet and mainnet have different PiNet addresses)
 // Pi login + Garage Pro state (filled in by pi.js). Pro is decided by our server; the flag is only a cache.
 const PI={sdk:false,user:null,busy:false,tried:false,error:"",token:null,pro:false,paying:false,pending:null};
 const PRO_PRICE=20;

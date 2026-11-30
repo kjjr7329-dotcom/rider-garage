@@ -149,3 +149,10 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - 사용자가 GPT/제미나이로 만든 3안(차고·바퀴+스패너·헬멧) 중 **주황 헬멧+스패너** 채택 (작은 크기 가독성, 기존 한국어판 헬멧 로고와 연속성). π 기호·파이 보라/금색 없음
 - public/icons 전체·favicon.ico 교체, 안드로이드 maskable 아이콘(80% 여백) 추가, manifest 배경 #131418, sw pi-v8
 - brand/rider-garage-logo-1024.png = 메인넷 리스팅 업로드용 원본, brand/promo-*.png = 데모 영상·카페·홍보용(차고, 바퀴+스패너)
+
+### 2026-11-30 (3) — 메인넷 앱 생성 · Worker 2개 구성
+- 메인넷 앱 생성: id `6b0d3707e0ae78904aa31e9f`, slug rider-garage-rekn, 테스트넷 앱과 연결(설정 복사 시도). 파이 규칙상 테스트넷과 **다른 도메인** 필요
+- wrangler.jsonc env.mainnet(name rider-garage-mainnet, KV 따로, vars PI_NETWORK=mainnet, PI_SHARE_URL는 pi_url 생기면 입력)
+- worker: /validation-key.txt를 env.VALIDATION_KEY로 응답(메인넷), 없으면 테스트넷은 public 파일, 메인넷은 404
+- /api/config에 network·shareUrl 추가, 앱 공유 링크는 서버 설정값 사용
+- 다음: 사용자가 Cloudflare에 두 번째 Worker 생성(같은 저장소, deploy command `npx wrangler deploy --env mainnet`) → update_app frontend_url → 확인 키를 Cloudflare 변수 VALIDATION_KEY에 → verify → 리스팅(로고·카테고리·짧은 설명·개인정보/약관 URL·스크린샷), 메인넷 지갑·API 키

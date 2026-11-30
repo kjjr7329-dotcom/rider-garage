@@ -21,6 +21,14 @@ const ROUTES = {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === "/validation-key.txt") {
+      // Each Pi app (testnet / mainnet) has its own key. Mainnet reads it from the
+      // VALIDATION_KEY setting in Cloudflare; testnet still has its file in public/.
+      if (env.VALIDATION_KEY)
+        return new Response(env.VALIDATION_KEY.trim(), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });
+      if (env.PI_NETWORK === "mainnet") return new Response("not set", { status: 404 });
+      return env.ASSETS.fetch(request);
+    }
     if (url.pathname.startsWith("/api/")) {
       const route = ROUTES[url.pathname.replace(/\/$/, "")];
       if (!route) return json({ error: "not found" }, 404);

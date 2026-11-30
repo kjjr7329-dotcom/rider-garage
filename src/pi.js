@@ -22,7 +22,7 @@ function setPro(on){
 }
 async function piBoot(){
   try{const r=await withTimeout(fetch("/api/config",{cache:"no-store"}),5000);
-    if(r.ok){const c=await r.json();PI_SANDBOX=!!c.sandbox;}}catch(e){}
+    if(r.ok){const c=await r.json();PI_SANDBOX=!!c.sandbox;if(c.shareUrl)PI_SHARE_URL=c.shareUrl;}}catch(e){}
   if(!window.Pi){renderPi();return;}
   try{await Pi.init({version:"2.0",sandbox:PI_SANDBOX});PI.sdk=true;}catch(e){PI.sdk=false;}
   renderPi();

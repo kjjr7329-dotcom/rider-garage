@@ -40,6 +40,17 @@ Vercel 무료(Hobby)는 비상업용이라, 파이 결제(Garage Pro)를 넣기 
 3. 주소 예: `https://rider-garage.<계정이름>.workers.dev`
 4. 파이 콘솔 → My apps → Rider Garage → Settings → Public URL을 새 주소로 바꾸고 도메인 다시 확인
 
+## 테스트넷 / 메인넷 (Worker 2개, 같은 코드)
+| | 테스트넷 | 메인넷 |
+|---|---|---|
+| Cloudflare Worker | `rider-garage` | `rider-garage-mainnet` |
+| Deploy command | `npx wrangler deploy` | `npx wrangler deploy --env mainnet` |
+| 주소 | rider-garage.kjjr7329.workers.dev | rider-garage-mainnet.kjjr7329.workers.dev |
+| 파이 앱 | 6b097b3d… (Test-π) | 6b0d3707… (진짜 Pi) |
+| 확인 키 | public/validation-key.txt | Cloudflare 변수 `VALIDATION_KEY` (저장소에 올리지 않음) |
+| API 키 | Secret `PI_NETWORK_API_KEY` (테스트넷 앱 키) | Secret `PI_NETWORK_API_KEY` (메인넷 앱 키) |
+| 저장소(KV) | 자동 생성, 따로 | 자동 생성, 따로 (테스트넷 Pro가 메인넷으로 넘어가지 않음) |
+
 ## 환경변수 (Cloudflare → Workers & Pages → rider-garage → Settings → Variables and Secrets)
 | 이름 | 종류 | 값 | 언제 |
 |---|---|---|---|
