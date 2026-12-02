@@ -142,7 +142,7 @@ function openCloud(){
 /* ---------- Settings cards ---------- */
 function renderPi(){
   const chip=$("#piChip"),card=$("#piCard");
-  if(PI.user){chip.hidden=false;chip.innerHTML=`<span class="pi-dot">π</span>${esc(PI.user.username)}${isPro()?` <span class="pro-tag">PRO</span>`:""}`;}
+  if(PI.user){chip.hidden=false;chip.innerHTML=`<span class="pi-dot">π</span><span class="pi-name-t">${esc(PI.user.username)}</span>${isPro()?` <span class="pro-tag">PRO</span>`:""}`;}
   else chip.hidden=true;
   let html;
   if(PI.user){

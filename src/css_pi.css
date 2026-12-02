@@ -21,11 +21,18 @@
     padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
   .w-lang button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   select{font-family:inherit}
-  /* header: the Pi username chip never shrinks; the title stays on one line */
-  header.top .brand{min-width:0}
-  header.top .brand>div{min-width:0}
-  header.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pi-chip{flex:none;max-width:170px}
+  /* header: the screen title is never cut; the Pi chip gives way by shortening the username */
+  header.top .brand{flex:none}
+  header.top h1{white-space:nowrap}
+  header.top .spacer{min-width:6px}
+  .pi-chip{flex:0 1 auto;min-width:0;max-width:170px;display:inline-flex;align-items:center}
+  .pi-chip .pi-dot{flex:none}
+  .pi-chip .pi-name-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pi-chip .pro-tag{flex:none}
+  .pi-chip .pi-name-t{min-width:2.4em}
+  /* very tight header (big phone font): show just the Pi mark (+ PRO); the full name stays in Settings */
+  header.top{container-type:inline-size}
+  @container (max-width:310px){.pi-chip .pi-name-t{display:none}}
   /* small phones: hide the subtitle and the header share button (Share is also in Settings) */
   @media (max-width:430px){
     header.top .sub{display:none}
