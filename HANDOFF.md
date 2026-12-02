@@ -167,3 +167,10 @@ Pi Network **Pi Next 해커톤** 출품용 "파이 전용 버전"을 만들기 �
 - 메인넷: 짧은 설명 "Bike maintenance & ride log", 카테고리 Lifestyle, 언어 English, 로고 업로드(사용자, brand/rider-garage-logo-1024-listing.png = 안전 여백 86%), 결제 받는 지갑 = 사용자 개인 지갑(앱당 10,000 Pi 한도), 메인넷 API 키 Secret 등록 → /api/config serverReady true
 - brand/screenshots: 영어 1082x1922 스크린샷 7장(환영·홈·소모품·비용·출발 전 점검·일지·Garage Pro)
 - 다음: 리스팅 페이지에 스크린샷 업로드·심사 제출, 데모 영상(3분 이내, 유튜브 공개), 해커톤 출품
+
+## 2026-12-02 데모 영상 · 메인넷 심사 신청
+- 메인넷 목록 등록: 스크린샷 3장(2-home, 3-parts, 7-garage-pro) 업로드 → 2026-11-30 **심사 신청(In review)**.
+- 데모 영상(1분 24초, 1920×1080, 영어): https://youtu.be/5Qr60bF-G2Q
+  - 앱 화면은 Playwright로 영어 자동 녹화(모의 Pi SDK), Pi 결제 장면은 제이진 님 휴대폰 메인넷 실제 Pi 지갑 녹화.
+  - 나레이션: 일레븐랩스 Bella(장면 10개), 배경음악: 제이진 님 제공 wav 1번 곡.
+- 다음: 해커톤 페이지에서 메인넷 앱 출품 + 영상 링크 입력.
