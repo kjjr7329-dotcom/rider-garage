@@ -1,5 +1,5 @@
 "use strict";
-const APP_VER="1.2";
+const APP_VER="1.3";
 const KEY="rider_garage_pi_v1";
 // Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
 let PI_SHARE_URL=""; // set from /api/config (testnet and mainnet have different PiNet addresses)
@@ -23,7 +23,7 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function today(){return iso(new Date());}
 function dOff(n){const d=new Date();d.setDate(d.getDate()+n);return iso(d);}
 function dayDiff(a,b){return Math.round((new Date(a+"T00:00:00")-new Date(b+"T00:00:00"))/86400000);}
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.remove("has-act");t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
 
 /* ---------- language (English / 한국어) ---------- */
 function detectLang(){const l=(navigator.language||"en").toLowerCase();return l.indexOf("ko")===0?"ko":"en";}
@@ -128,7 +128,7 @@ const CATEGORY_PRESETS={
   offroad:[["p_oil","🛢️",3000,12],["p_oilf","⭕",6000],["p_chain","⛓️",8000],["p_tires","🛞",6000],["p_pads","🛑",12000],["p_airf","💨",5000]],
   electric:[["p_reduct","⚙️",20000],["p_tires","🛞",15000],["p_pads","🛑",20000],["p_bfluid","🧪",20000,24],["p_tirepress","💨",3000]]
 };
-const PRESET_KEYS=["p_oil","p_oilf","p_gearoil","p_belt","p_chain","p_tires","p_pads","p_airf","p_reduct","p_bfluid","p_tirepress"];
+const PRESET_KEYS=["p_oil","p_oilf","p_gearoil","p_belt","p_chain","p_tires","p_pads","p_airf","p_reduct","p_bfluid","p_tirepress","p_dbelt","p_shaft","p_plug"];
 function catLabel(k){return t("cat_"+(k||"mid"));}
 function consumablesFromCat(key){
   const p=CATEGORY_PRESETS[key]||CATEGORY_PRESETS.mid;
@@ -282,7 +282,7 @@ function insInfo(b){
 function dLabel(days){return days<0?t("txt_days_over",{n:-days}):(days===0?t("d_today"):"D-"+days);}
 function todoItems(b){
   const out=[];
-  b.consumables.forEach(c=>{const s=status(c);if(s.cls!=="good")out.push({cls:s.cls,emoji:c.emoji||"🔧",title:c.name,label:s.label,sub:s.text,sort:s.frac,go:"parts"});});
+  b.consumables.forEach(c=>{const s=status(c);if(s.cls!=="good")out.push({cls:s.cls,emoji:c.emoji||"🔧",title:c.name,label:s.label,sub:s.text,sort:s.frac,go:"parts",cid:c.id});});
   const ins=insInfo(b);
   if(ins&&ins.days<=30)out.push({cls:ins.days<0?"crit":"warn",emoji:"🛡️",title:t("ins_expiry"),label:dLabel(ins.days),
     sub:ins.expiry+(ins.insurer?" · "+ins.insurer:""),sort:-1e9+ins.days,go:"cost"});
@@ -320,7 +320,7 @@ function renderDash(){
       html+=todos.slice(0,3).map(x=>`<div class="todo-row" data-go="${x.go}">
         <span class="t-emoji">${x.emoji}</span>
         <div class="t-main"><div class="t-title">${esc(x.title)}</div><div class="t-sub">${esc(x.sub)}</div></div>
-        <span class="pill ${x.cls}">${esc(x.label)}</span></div>`).join("");
+        <div class="t-side"><span class="pill ${x.cls}">${esc(x.label)}</span>${x.cid?`<button class="todo-done" data-cid="${esc(x.cid)}" aria-label="${esc(t("mark_replaced"))}: ${esc(x.title)}">✓ ${esc(t("done_short"))}</button>`:""}</div></div>`).join("");
       if(todos.length>3)html+=`<div class="todo-more">${esc(t("todo_more",{n:todos.length-3}))}</div>`;
     }else{
       const next=[...b.consumables].sort((x,y)=>status(x).frac-status(y).frac)[0];
@@ -362,6 +362,7 @@ function renderDash(){
     $("#heroOdoBtn").onclick=openOdo;$("#garageBtn").onclick=openGarage;
     $("#goParts").onclick=()=>goMaint("parts");$("#goLogs").onclick=()=>switchTab("log");
     el.querySelectorAll(".todo-row").forEach(r=>r.onclick=()=>goMaint(r.dataset.go));
+    el.querySelectorAll(".todo-done").forEach(btn=>btn.onclick=e=>{e.stopPropagation();quickDone(btn.dataset.cid);});
     el.querySelectorAll(".quick button").forEach(q=>q.onclick=()=>{const k=q.dataset.q;
       if(k==="check")openCheck("ride");else if(k==="cost")openExpense(null);else if(k==="hist")openHist(null);else openLogEdit(null);});
     el.querySelectorAll(".tile").forEach(x=>x.onclick=()=>{const k=x.dataset.t;
@@ -425,6 +426,7 @@ function renderMaint(){
           <div class="i-sub">${ins.insurer?esc(ins.insurer):esc(t("no_insurer"))}</div></div>
           <span class="pill ${ins.days<0?"crit":ins.days<=30?"warn":"good"}">${esc(dLabel(ins.days))}</span></div>`:""}
       </div>
+      ${costChartHTML(b)}
       <button class="btn primary block" id="addExpBtn" style="margin:14px 0 4px;padding:13px">＋ ${esc(t("add_cost"))}</button>
       <div class="row-head"><h2>${esc(t("entries"))}</h2><span class="hint">${esc(t("entries_hint",{n:list.length}))}</span></div>
       <div class="card" id="expCard">${list.length?list.map(x=>`<div class="hist-item" data-id="${esc(x.id)}">

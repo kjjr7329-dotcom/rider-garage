@@ -54,7 +54,7 @@ function fillSettings(){
   const b=B();
   $("#f-nick").value=b.nick||"";$("#f-mfr").value=b.mfr||"";$("#f-year").value=b.year||"";
   $("#f-model").value=b.model||"";$("#f-plate").value=b.plate||"";$("#f-odo").value=b.odo?dU(b.odo):"";
-  $("#f-cat").value=b.category||"mid";
+  $("#f-cat").value=b.category||"mid";fillModelPick();
   $("#f-odo-label").textContent=t("odo_label",{u:uL()});
   $("#f-lang").value=LANG;$("#f-unit").value=UNIT;fillCurrencySelect();
 }
@@ -78,6 +78,7 @@ $("#f-lang").onchange=e=>{setLanguage(e.target.value);toast(t("t_lang"));};
 $("#f-unit").onchange=e=>{UNIT=e.target.value==="mi"?"mi":"km";flag("rg_unit",UNIT);fillSettings();renderAll();toast(t("t_unit",{u:uL()}));};
 $("#f-cur").onchange=e=>{CUR=e.target.value;flag("rg_cur",CUR);renderAll();toast(t("t_cur",{c:CUR}));};
 
+$("#f-modelpick").onchange=onModelPick;
 /* bike-type default intervals */
 $("#applyPresetBtn").onclick=()=>{
   const key=$("#f-cat").value,b=B();

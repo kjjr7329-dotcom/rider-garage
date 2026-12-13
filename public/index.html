@@ -422,6 +422,28 @@
   .pro-price span{color:var(--muted);font-size:13px}
 
   .fb-dash{margin-top:18px;color:var(--muted);font-weight:600}
+
+  /* ---- v1.3: one-tap done · undo toast · 6-month chart ---- */
+  .todo-row .t-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .todo-done{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;
+    padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .todo-done:active{transform:scale(.96)}
+  .toast.has-act{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 28px)}
+  .toast-act{border:0;background:transparent;color:var(--accent);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;padding:2px 0;white-space:nowrap}
+  .chart-card{margin-top:14px}
+  .ch-svg{width:100%;height:auto;display:block;overflow:visible}
+  .ch-bar{fill:var(--border-2)}
+  .ch-bar.cur{fill:var(--accent)}
+  .ch-val{font-size:9.5px;font-weight:700;fill:var(--muted);text-anchor:middle;font-family:inherit}
+  .ch-cols{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;font-size:11.5px;color:var(--muted)}
+  .ch-cols .cur{color:var(--accent);font-weight:800}
+  .ch-months{margin-top:6px}
+  .ch-eco{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+  .ch-eco .ch-k{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+  .ch-eco .ch-cols{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600}
+  .ch-eco .ch-u{display:block;text-align:right;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .toast{word-break:keep-all}
+  .toast.has-act span{min-width:0}
 </style>
 </head>
 <body>
@@ -476,6 +498,7 @@
 
       <div class="set-group" id="bikeFormTitle"></div>
       <div class="card">
+        <div class="field"><label for="f-modelpick" data-i18n="f_modelpick"></label><select id="f-modelpick"></select></div>
         <div class="field"><label for="f-nick" data-i18n="f_nick"></label><input id="f-nick" data-i18n-ph="ph_nick"></div>
         <div class="two">
           <div class="field"><label for="f-mfr" data-i18n="f_mfr"></label><input id="f-mfr" data-i18n-ph="ph_mfr"></div>
@@ -775,6 +798,11 @@ en:{
   t_copied:"Copied · paste it anywhere",t_copy_fail:"Copy failed · long-press to copy",t_log_copied:"Ride copied · paste it anywhere",
   t_switched:"Switched to {n}",t_new_bike:"Enter the new bike's details and tap [Save]",
   t_lang:"Language changed",t_unit:"Distances now shown in {u}",t_cur:"Currency: {c}",t_custom:"For 'Custom', edit each part yourself",
+  f_modelpick:"Quick pick: popular model",mp_none:"Choose to fill in automatically (optional)",mp_q:"Set up {m}?",
+  mp_note:"Fills in the maker, model and bike type, and sets a typical parts list for this bike (chain, belt or shaft drive, spark plugs, brake fluid). Last-change values for parts with the same name are kept. These are typical intervals — check your owner's manual.",
+  p_dbelt:"Drive belt",p_shaft:"Final drive (shaft) oil",p_plug:"Spark plugs",t_mp_done:"{m} setup applied",
+  done_short:"Done",t_quick_done:"{n} replaced at {d}",undo:"Undo",t_undone:"Undone",
+  ch_title:"Last 6 months",ch_spend:"Spending per month",ch_eco:"Fuel economy",
   t_preset:"Default intervals applied",t_wz_done:"Parts setup complete",t_reset:"Everything was reset",
   t_bk_saved:"Backup saved · check your Downloads",t_bk_fail:"Can't save files here · use Copy text",t_bk_copied:"Backup copied · paste it into notes to keep it",
   t_restored:"Restored",t_bad_file:"That backup file isn't valid",t_bad_format:"That text isn't a valid backup",
@@ -942,6 +970,11 @@ ko:{
   t_copied:"복사됐어요 · 붙여넣기 하세요",t_copy_fail:"복사 실패 · 길게 눌러 복사하세요",t_log_copied:"일지 내용이 복사됐어요 · 붙여넣기 하세요",
   t_switched:"{n} 바이크로 전환했어요",t_new_bike:"새 바이크 정보를 입력하고 [저장]을 눌러주세요",
   t_lang:"언어를 바꿨어요",t_unit:"이제 거리를 {u}로 표시해요",t_cur:"통화: {c}",t_custom:"'직접 설정'은 항목을 직접 편집하세요",
+  f_modelpick:"인기 차종 빠른 선택",mp_none:"고르면 자동으로 채워져요 (선택)",mp_q:"{m}(으)로 설정할까요?",
+  mp_note:"제조사·모델·차종 타입을 채우고, 이 바이크에 맞는 소모품 목록(체인·벨트·샤프트 구동, 점화 플러그, 브레이크 오일)을 설정해요. 같은 이름 항목의 '최근 교체 시점'은 유지돼요. 일반적인 교환주기라서 정비매뉴얼도 꼭 확인하세요.",
+  p_dbelt:"구동 벨트",p_shaft:"샤프트(파이널 드라이브) 오일",p_plug:"점화 플러그",t_mp_done:"{m} 설정을 적용했어요",
+  done_short:"완료",t_quick_done:"{n} 교체 완료 ({d})",undo:"되돌리기",t_undone:"되돌렸어요",
+  ch_title:"최근 6개월",ch_spend:"월별 지출",ch_eco:"연비",
   t_preset:"기본 교환주기를 적용했어요",t_wz_done:"소모품 초기 설정 완료",t_reset:"초기화되었습니다",
   t_bk_saved:"백업 파일을 저장했어요 · 다운로드 폴더 확인",t_bk_fail:"파일 저장이 안 되는 환경이에요 · 텍스트 복사를 써주세요",t_bk_copied:"백업 내용이 복사됐어요 · 메모장에 붙여넣어 보관하세요",
   t_restored:"복원되었습니다",t_bad_file:"백업 파일 형식이 올바르지 않아요",t_bad_format:"형식이 올바르지 않아요",
@@ -956,7 +989,7 @@ STR.en.tm_body="By using Rider Garage (\"the app\") you agree to these terms.\n\
 STR.ko.pv_body="라이더 개러지(이하 \"앱\")는 라이더의 바이크 정비·비용·라이딩 기록을 돕는 서비스입니다.\n운영: 제이진 · 문의: {mail}\n\n1. 기록은 내 기기에만 저장됩니다\n· 바이크 정보, 소모품·정비 기록, 비용(보험 포함), 라이딩 일지, 사진은 모두 사용자 기기의 브라우저(localStorage·IndexedDB)에만 저장됩니다.\n· 이 기록은 운영자 서버나 다른 곳으로 전송되지 않으며, 운영자도 볼 수 없습니다.\n· 브라우저 데이터를 지우거나 기기를 바꾸면 기록도 사라집니다. 설정 > 백업 내보내기를 이용해 주세요.\n\n2. 파이 네트워크 계정\n· Pi 브라우저에서는 파이 네트워크 계정으로 로그인합니다. 앱은 파이 사용자 이름(username)과 결제(payments) 권한을 요청합니다.\n· 접속 토큰은 파이 네트워크(api.minepi.com)에 확인하기 위해서만 운영자 서버로 전달되며, 사용자 이름·사용자 ID·토큰은 저장하지 않습니다.\n· Garage Pro는 파이(Pi)로 결제되며 파이 네트워크가 처리합니다. 구매 확인을 위해 파이 사용자 ID, 결제 ID, 거래 ID, 상품, 날짜를 운영자 서버(Cloudflare)에 보관합니다.\n· 클라우드 백업(Garage Pro, 선택): 사용자가 직접 누를 때만, 사진을 뺀 기록을 파이 사용자 ID에 연결해 서버에 저장합니다. 설정 > 클라우드 백업에서 언제든 삭제할 수 있습니다.\n\n3. 추적·광고 없음\n· 방문 통계, 광고, 제3자 추적 도구를 사용하지 않습니다.\n· 앱은 Google Fonts에서 글꼴을, 파이 네트워크에서 Pi SDK를 불러옵니다. 일반적인 웹 요청과 같이 이 서비스들이 접속 IP 주소를 볼 수 있습니다.\n\n4. 사용자의 선택\n· 설정 > 전체 초기화로 언제든 모든 기록을 지울 수 있습니다.\n· 문의나 삭제 요청은 {mail} 로 보내 주세요.\n\n본 방침은 서비스 변경에 따라 업데이트될 수 있습니다. 최종 수정일: 2026-11-28 (v{ver})";
 STR.ko.tm_body="라이더 개러지(이하 \"앱\")를 이용하면 아래 약관에 동의한 것으로 봅니다.\n\n1. 서비스\n· 앱은 바이크 정비·비용·라이딩을 기록하는 개인용 도구이며, 기본 기능은 무료입니다.\n· 기본 교환주기는 일반적인 참고값입니다. 반드시 차량 정비매뉴얼과 전문 정비사의 안내를 따르세요. 차량의 안전과 정비 책임은 사용자에게 있습니다.\n\n2. 사용자 데이터\n· 기록은 사용자 기기에 저장되며, 백업은 사용자가 직접 관리합니다. 브라우저 데이터 삭제, 기기 변경·분실 등으로 잃어버린 데이터에 대해 운영자는 책임지지 않습니다.\n\n3. 파이 네트워크\n· 로그인과 결제는 파이 네트워크를 이용하며, 파이 네트워크의 약관도 함께 적용됩니다.\n· 유료 기능이 제공되는 경우 결제 전에 앱 안에서 내용을 안내하며, 결제는 파이(Pi)로만 이루어집니다.\n\n4. 이용 제한\n· 앱을 악용하거나 공격하거나, 다른 사람의 데이터에 접근하려 해서는 안 됩니다.\n\n5. 면책\n· 앱은 \"있는 그대로\" 제공됩니다. 법이 허용하는 범위에서 운영자는 간접적·부수적 손해에 대해 책임지지 않습니다.\n\n6. 변경 및 문의\n· 약관은 서비스 변경에 따라 업데이트될 수 있습니다. 문의: {mail}\n\n최종 수정일: 2026-11-28 (v{ver})";
 "use strict";
-const APP_VER="1.2";
+const APP_VER="1.3";
 const KEY="rider_garage_pi_v1";
 // Share links must use the PiNet address (Pi rule). Change to the Mainnet pi_url when the Production app exists.
 let PI_SHARE_URL=""; // set from /api/config (testnet and mainnet have different PiNet addresses)
@@ -980,7 +1013,7 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function today(){return iso(new Date());}
 function dOff(n){const d=new Date();d.setDate(d.getDate()+n);return iso(d);}
 function dayDiff(a,b){return Math.round((new Date(a+"T00:00:00")-new Date(b+"T00:00:00"))/86400000);}
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.remove("has-act");t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2300);}
 
 /* ---------- language (English / 한국어) ---------- */
 function detectLang(){const l=(navigator.language||"en").toLowerCase();return l.indexOf("ko")===0?"ko":"en";}
@@ -1085,7 +1118,7 @@ const CATEGORY_PRESETS={
   offroad:[["p_oil","🛢️",3000,12],["p_oilf","⭕",6000],["p_chain","⛓️",8000],["p_tires","🛞",6000],["p_pads","🛑",12000],["p_airf","💨",5000]],
   electric:[["p_reduct","⚙️",20000],["p_tires","🛞",15000],["p_pads","🛑",20000],["p_bfluid","🧪",20000,24],["p_tirepress","💨",3000]]
 };
-const PRESET_KEYS=["p_oil","p_oilf","p_gearoil","p_belt","p_chain","p_tires","p_pads","p_airf","p_reduct","p_bfluid","p_tirepress"];
+const PRESET_KEYS=["p_oil","p_oilf","p_gearoil","p_belt","p_chain","p_tires","p_pads","p_airf","p_reduct","p_bfluid","p_tirepress","p_dbelt","p_shaft","p_plug"];
 function catLabel(k){return t("cat_"+(k||"mid"));}
 function consumablesFromCat(key){
   const p=CATEGORY_PRESETS[key]||CATEGORY_PRESETS.mid;
@@ -1239,7 +1272,7 @@ function insInfo(b){
 function dLabel(days){return days<0?t("txt_days_over",{n:-days}):(days===0?t("d_today"):"D-"+days);}
 function todoItems(b){
   const out=[];
-  b.consumables.forEach(c=>{const s=status(c);if(s.cls!=="good")out.push({cls:s.cls,emoji:c.emoji||"🔧",title:c.name,label:s.label,sub:s.text,sort:s.frac,go:"parts"});});
+  b.consumables.forEach(c=>{const s=status(c);if(s.cls!=="good")out.push({cls:s.cls,emoji:c.emoji||"🔧",title:c.name,label:s.label,sub:s.text,sort:s.frac,go:"parts",cid:c.id});});
   const ins=insInfo(b);
   if(ins&&ins.days<=30)out.push({cls:ins.days<0?"crit":"warn",emoji:"🛡️",title:t("ins_expiry"),label:dLabel(ins.days),
     sub:ins.expiry+(ins.insurer?" · "+ins.insurer:""),sort:-1e9+ins.days,go:"cost"});
@@ -1277,7 +1310,7 @@ function renderDash(){
       html+=todos.slice(0,3).map(x=>`<div class="todo-row" data-go="${x.go}">
         <span class="t-emoji">${x.emoji}</span>
         <div class="t-main"><div class="t-title">${esc(x.title)}</div><div class="t-sub">${esc(x.sub)}</div></div>
-        <span class="pill ${x.cls}">${esc(x.label)}</span></div>`).join("");
+        <div class="t-side"><span class="pill ${x.cls}">${esc(x.label)}</span>${x.cid?`<button class="todo-done" data-cid="${esc(x.cid)}" aria-label="${esc(t("mark_replaced"))}: ${esc(x.title)}">✓ ${esc(t("done_short"))}</button>`:""}</div></div>`).join("");
       if(todos.length>3)html+=`<div class="todo-more">${esc(t("todo_more",{n:todos.length-3}))}</div>`;
     }else{
       const next=[...b.consumables].sort((x,y)=>status(x).frac-status(y).frac)[0];
@@ -1319,6 +1352,7 @@ function renderDash(){
     $("#heroOdoBtn").onclick=openOdo;$("#garageBtn").onclick=openGarage;
     $("#goParts").onclick=()=>goMaint("parts");$("#goLogs").onclick=()=>switchTab("log");
     el.querySelectorAll(".todo-row").forEach(r=>r.onclick=()=>goMaint(r.dataset.go));
+    el.querySelectorAll(".todo-done").forEach(btn=>btn.onclick=e=>{e.stopPropagation();quickDone(btn.dataset.cid);});
     el.querySelectorAll(".quick button").forEach(q=>q.onclick=()=>{const k=q.dataset.q;
       if(k==="check")openCheck("ride");else if(k==="cost")openExpense(null);else if(k==="hist")openHist(null);else openLogEdit(null);});
     el.querySelectorAll(".tile").forEach(x=>x.onclick=()=>{const k=x.dataset.t;
@@ -1382,6 +1416,7 @@ function renderMaint(){
           <div class="i-sub">${ins.insurer?esc(ins.insurer):esc(t("no_insurer"))}</div></div>
           <span class="pill ${ins.days<0?"crit":ins.days<=30?"warn":"good"}">${esc(dLabel(ins.days))}</span></div>`:""}
       </div>
+      ${costChartHTML(b)}
       <button class="btn primary block" id="addExpBtn" style="margin:14px 0 4px;padding:13px">＋ ${esc(t("add_cost"))}</button>
       <div class="row-head"><h2>${esc(t("entries"))}</h2><span class="hint">${esc(t("entries_hint",{n:list.length}))}</span></div>
       <div class="card" id="expCard">${list.length?list.map(x=>`<div class="hist-item" data-id="${esc(x.id)}">
@@ -1792,7 +1827,7 @@ function fillSettings(){
   const b=B();
   $("#f-nick").value=b.nick||"";$("#f-mfr").value=b.mfr||"";$("#f-year").value=b.year||"";
   $("#f-model").value=b.model||"";$("#f-plate").value=b.plate||"";$("#f-odo").value=b.odo?dU(b.odo):"";
-  $("#f-cat").value=b.category||"mid";
+  $("#f-cat").value=b.category||"mid";fillModelPick();
   $("#f-odo-label").textContent=t("odo_label",{u:uL()});
   $("#f-lang").value=LANG;$("#f-unit").value=UNIT;fillCurrencySelect();
 }
@@ -1816,6 +1851,7 @@ $("#f-lang").onchange=e=>{setLanguage(e.target.value);toast(t("t_lang"));};
 $("#f-unit").onchange=e=>{UNIT=e.target.value==="mi"?"mi":"km";flag("rg_unit",UNIT);fillSettings();renderAll();toast(t("t_unit",{u:uL()}));};
 $("#f-cur").onchange=e=>{CUR=e.target.value;flag("rg_cur",CUR);renderAll();toast(t("t_cur",{c:CUR}));};
 
+$("#f-modelpick").onchange=onModelPick;
 /* bike-type default intervals */
 $("#applyPresetBtn").onclick=()=>{
   const key=$("#f-cat").value,b=B();
@@ -1998,6 +2034,127 @@ idbOpen().then(ok=>{if(!ok)return;migratePhotos().then(()=>{renderDash();renderL
 
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});
+}
+
+/* ---------- v1.3: popular model presets · one-tap "done" · 6-month chart ---------- */
+
+/* Popular models -> bike type + how the rear wheel is driven.
+   Intervals are typical rider guides built from the bike-type presets; the owner's manual always wins. */
+function modelPresets(){return [
+  ["rebel500","Honda","Rebel 500","mid","chain"],
+  ["rebel1100","Honda","Rebel 1100","big","chain"],
+  ["cb650r","Honda","CB650R","mid","chain"],
+  ["cbr650r","Honda","CBR650R","mid","chain"],
+  ["c125","Honda","Super Cub C125","small","chain"],
+  ["ct125","Honda","CT125 Hunter Cub","small","chain"],
+  ["pcx125","Honda","PCX 125","scooter","cvt"],
+  ["forza350","Honda","Forza 350","scooter","cvt"],
+  ["goldwing","Honda","Gold Wing","big","shaft"],
+  ["nmax125","Yamaha","NMAX 125","scooter","cvt"],
+  ["xmax300","Yamaha","XMAX 300","scooter","cvt"],
+  ["r3","Yamaha","YZF-R3","small","chain"],
+  ["mt07","Yamaha","MT-07","mid","chain"],
+  ["mt09","Yamaha","MT-09","big","chain"],
+  ["ninja400","Kawasaki","Ninja 400","small","chain"],
+  ["z900","Kawasaki","Z900","big","chain"],
+  ["vstrom650","Suzuki","V-Strom 650","mid","chain"],
+  ["r1250gs","BMW","R 1250 GS","big","shaft"],
+  ["sportster","Harley-Davidson","Sportster S","big","belt"],
+  ["streetglide","Harley-Davidson","Street Glide","big","belt"],
+  ["classic350","Royal Enfield","Classic 350","small","chain"],
+  ["t120","Triumph","Bonneville T120","big","chain"],
+  ["duke390","KTM","390 Duke","small","chain"],
+  ["gts300","Vespa","GTS 300","scooter","cvt"]
+];}
+function findModel(id){return modelPresets().find(m=>m[0]===id);}
+
+/* parts list for a bike type + drive type */
+function partsForModel(cat,drive){
+  let list=(CATEGORY_PRESETS[cat]||CATEGORY_PRESETS.mid).map(x=>x.slice());
+  if(drive==="belt"||drive==="shaft")list=list.filter(x=>x[0]!=="p_chain");
+  if(drive==="belt")list.push(["p_dbelt","➰",20000,0]);
+  if(drive==="shaft")list.push(["p_shaft","⚙️",24000,24]);
+  if(cat!=="electric"){
+    if(!list.some(x=>x[0]==="p_plug"))list.push(["p_plug","⚡",cat==="scooter"?10000:16000,0]);
+    if(!list.some(x=>x[0]==="p_bfluid"))list.push(["p_bfluid","🧪",0,24]);
+  }
+  return list;
+}
+/* replace a bike's parts list, keeping last-change values of parts with the same name */
+function applyPartsList(b,list){
+  const byName={};b.consumables.forEach(c=>byName[c.name]=c);
+  b.consumables=list.map(([k,emoji,cycle,months])=>{const name=t(k),ex=byName[name];
+    return {id:ex?ex.id:uid(),name,emoji,cycle,months:months||0,last:ex?ex.last:0,lastDate:ex?(ex.lastDate||""):""};});
+}
+
+function fillModelPick(){
+  const sel=$("#f-modelpick");if(!sel)return;
+  const groups={};modelPresets().forEach(m=>{(groups[m[1]]=groups[m[1]]||[]).push(m);});
+  sel.innerHTML=`<option value="">${esc(t("mp_none"))}</option>`+Object.keys(groups).map(g=>
+    `<optgroup label="${esc(g)}">${groups[g].map(m=>`<option value="${m[0]}">${esc(m[1]+" "+m[2])}</option>`).join("")}</optgroup>`).join("");
+  const b=B(),cur=modelPresets().find(m=>b.mfr===m[1]&&b.model===m[2]);
+  sel.value=cur?cur[0]:"";
+}
+function onModelPick(){
+  const sel=$("#f-modelpick"),m=findModel(sel.value);if(!m)return;
+  const b=B(),label=m[1]+" "+m[2];
+  openSheet(`<h3>${esc(t("mp_q",{m:label}))}</h3>
+    <div class="note" style="margin-bottom:14px">${esc(t("mp_note"))}</div>
+    <div class="sheet-actions"><button class="btn ghost" id="mpCancel">${esc(t("cancel"))}</button><button class="btn primary" id="mpOk">${esc(t("apply"))}</button></div>`);
+  $("#mpCancel").onclick=()=>{closeSheet();fillModelPick();};
+  $("#mpOk").onclick=()=>{
+    const wasNewBike=!(b.model||b.mfr);
+    b.mfr=m[1];b.model=m[2];b.category=m[3];
+    applyPartsList(b,partsForModel(m[3],m[4]));
+    state.isExample=false;save();closeSheet();fillSettings();renderAll();
+    toast(t("t_mp_done",{m:label}));
+    if(wasNewBike)openSetupWizard(true);
+  };
+}
+
+/* one tap on the dashboard: this part was just replaced, at today's odometer */
+function quickDone(cid){
+  const b=B(),c=b.consumables.find(x=>x.id===cid);if(!c)return;
+  const prev={last:c.last,lastDate:c.lastDate};
+  const h={id:uid(),date:today(),km:b.odo||0,item:c.name,emoji:c.emoji||"🔧",cost:0,memo:""};
+  b.history.unshift(h);c.last=b.odo||0;c.lastDate=today();
+  save();renderAll();
+  toastAction(t("t_quick_done",{n:c.name,d:fDU(b.odo||0)}),t("undo"),()=>{
+    b.history=b.history.filter(x=>x.id!==h.id);c.last=prev.last;c.lastDate=prev.lastDate;
+    save();renderAll();toast(t("t_undone"));});
+}
+function toastAction(msg,label,fn){
+  const el=$("#toast");el.textContent="";
+  const s=document.createElement("span");s.textContent=msg;el.appendChild(s);
+  const btn=document.createElement("button");btn.className="toast-act";btn.type="button";btn.textContent=label;
+  btn.onclick=()=>{el.classList.remove("show","has-act");fn();};el.appendChild(btn);
+  el.classList.add("show","has-act");clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove("show","has-act"),6000);
+}
+
+/* last 6 months: spending bars + fuel economy per month */
+function costChartHTML(b){
+  const months=[];const d=new Date();d.setDate(1);
+  for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(iso(x).slice(0,7));}
+  const costs=allCosts(b),fs=fuelStats(b);
+  const tot=months.map(m=>sumOf(costs.filter(x=>(x.date||"").indexOf(m)===0)));
+  if(!tot.some(v=>v>0))return "";
+  const eco=months.map(m=>{const v=b.expenses.filter(e=>fs.per[e.id]&&(e.date||"").indexOf(m)===0).map(e=>fs.per[e.id]);
+    return v.length?v.reduce((a,c)=>a+c,0)/v.length:0;});
+  const max=Math.max(...tot),W=300,H=120,top=18,bw=30,gap=(W-bw*6)/6;
+  let fmtM;try{fmtM=new Intl.DateTimeFormat(LOC(),{month:"short"});}catch(e){fmtM=null;}
+  const name=m=>{const dt=new Date(m+"-15T00:00:00");return fmtM?fmtM.format(dt):m.slice(5);};
+  const bars=tot.map((v,i)=>{const h=max>0?Math.max(v>0?3:0,(v/max)*(H-top-4)):0,x=gap/2+i*(bw+gap),y=H-h;
+    const cur=i===5;
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="5" class="${cur?"ch-bar cur":"ch-bar"}"/>
+      ${v>0?`<text x="${x+bw/2}" y="${y-5}" class="ch-val">${esc(moneyShort(v))}</text>`:""}`;}).join("");
+  const labels=months.map((m,i)=>`<span class="${i===5?"cur":""}">${esc(name(m))}</span>`).join("");
+  const ecoRow=eco.some(v=>v>0)?`<div class="ch-eco"><span class="ch-k">⛽ ${esc(t("ch_eco"))}</span>
+      <div class="ch-cols">${eco.map((v,i)=>`<span class="${i===5?"cur":""}">${v>0?esc(ecoText(v).split(" ")[0]):"–"}</span>`).join("")}</div>
+      <span class="ch-u">${esc(isMi()?"mpg":"km/L")}</span></div>`:"";
+  return `<div class="card chart-card"><div class="row-head" style="margin:0 0 8px"><h2>${esc(t("ch_title"))}</h2><span class="hint">${esc(t("ch_spend"))}</span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="ch-svg" role="img" aria-label="${esc(t("ch_title"))}">${bars}</svg>
+    <div class="ch-cols ch-months">${labels}</div>${ecoRow}</div>`;
 }
 
 

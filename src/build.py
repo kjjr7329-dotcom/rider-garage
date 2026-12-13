@@ -7,7 +7,7 @@ S = os.path.dirname(os.path.abspath(__file__)) + "/"
 P = S + "../public/"
 r = lambda n: open(S + n, encoding="utf-8").read()
 
-APP_VER = "1.2"
+APP_VER = "1.3"
 MAIL = "kjjr7329@gmail.com"
 docs = json.loads(r("docs.json"))
 
@@ -17,7 +17,7 @@ doc_js = "\n".join(
     for lang in ("en", "ko") for k in ("pv_body", "tm_body")
 )
 
-js = "\n".join([r("i18n.js"), doc_js, r("app1.js"), r("app2.js"), r("app3.js"), r("pi.js")])
+js = "\n".join([r("i18n.js"), doc_js, r("app1.js"), r("app2.js"), r("app3.js"), r("app4.js"), r("pi.js")])
 css = r("css_v1.css") + r("css_add.css") + r("css_pi.css")
 out = r("head.html") + "<style>" + css + "</style>\n</head>\n" + r("body.html") + "\n<script>\n" + js + "</script>\n</body>\n</html>\n"
 open(P + "index.html", "w", encoding="utf-8").write(out)
